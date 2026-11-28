@@ -1,2 +1,2 @@
 # taffy
-Provision CRDW on AWS.
+Provision CRDW on AWS, leveraging OpenTofu and Ansible.
