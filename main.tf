@@ -16,7 +16,7 @@ variable "region" {
 variable "zone" {
   type = string
   description = "The availability zone where the magic happens"
-  default = "us-east-1c"
+  default = "us-east-1d"
   nullable = false
 }
 
@@ -33,9 +33,9 @@ provider "aws" {
   region = var.region
 }
 
-data "aws_ami" "amazon_linux" {
-  most_recent = true
-  owners      = ["amazon"]
+# Get the latest AL2023 AMI for the instance architecture
+data "aws_ssm_parameter" "ami" {
+  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
 /*
@@ -44,23 +44,41 @@ resource "aws_s3_bucket" "example" {
 }
 */
 
-// resource "aws_security_group" "ivory"
+resource "tls_private_key" "ivory" {
+  algorithm = "RSA"
+  rsa_bits  = 4096
+}
+
+resource "aws_key_pair" "ivory" {
+  key_name   = "ivory-key-pair"
+  public_key = tls_private_key.ivory.public_key_openssh
+}
+
 resource "aws_instance" "ivory" {
-  ami = data.aws_ami.amazon_linux.id
+  ami = data.aws_ssm_parameter.ami.value
   availability_zone = var.zone
   instance_type = "r8i.48xlarge"
+  key_name = "ivory-key-pair"
   tags = {
     Name = "ivory"
   }
+  user_data = <<EOF
+#!/bin/bash
+sudo mkfs.xfs /dev/sdf
+sudo mkdir -p /u02
+sudo mount /dev/sdh /u02
+sudo echo '/dev/sdh /u02 xfs defaults 0 0' >> /etc/fstab
+sudo mount -a
+EOF
 }
 
 resource "aws_ebs_volume" "ivory" {
-  region = var.region
   availability_zone = var.zone
-  type = "gp3"
+  iops = 16000
+  region = var.region
   size = 16000
   throughput = 1000
-  iops = 16000
+  type = "gp3"
   tags = {
     Name = "ebs_ivory"
   }
@@ -95,9 +113,9 @@ resource "aws_redshift_cluster" "red" {
     Name = "shifty"
   }
   # Prevent accidental destruction
-  lifecycle {
-    prevent_destroy = true
-  }
+  # lifecycle {
+  # prevent_destroy = true
+  # }
 }
 
 # KMS key for encryption at rest
@@ -114,6 +132,7 @@ resource "aws_kms_key" "redshift" {
 # S3 bucket for audit logging
 resource "aws_s3_bucket" "redshift_logs" {
   bucket = "${var.cluster_id}-audit-logs"
+  force_destroy = true
 
   tags = {
     Environment = var.environment
@@ -151,6 +170,32 @@ resource "aws_redshift_logging" "main" {
   log_destination_type = "s3"
   bucket_name          = aws_s3_bucket.redshift_logs.id
   s3_key_prefix        = "redshift-logs/"
+  depends_on           = [aws_s3_bucket_policy.redshift_logs]
+}
 
-  depends_on = [aws_s3_bucket_policy.redshift_logs]
+
+output "ivory_id" {
+  description = "ID of the ivory EC2 instance"
+  value       = aws_instance.ivory.id
+}
+
+output "ivory_public_ip" {
+  description = "Public IP address of the ivory EC2 instance"
+  value       = aws_instance.ivory.public_ip
+}
+
+output "ivory_public_DNS" {
+  description = "Public IP address of the ivory EC2 instance"
+  value       = aws_instance.ivory.public_dns
+}
+
+output "ivory_public_key" {
+  description = "Public key of ivory-key-pair"
+  value       = tls_private_key.ivory.public_key_openssh
+}
+
+output "ivory_private_key" {
+  description = "Private key of ivory-key-pair"
+  value       =  tls_private_key.ivory.private_key_pem
+  sensitive   = true
 }
