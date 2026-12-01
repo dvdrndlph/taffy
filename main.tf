@@ -16,7 +16,7 @@ variable "region" {
 variable "zone" {
   type = string
   description = "The availability zone where the magic happens"
-  default = "us-east-1d"
+  default = "us-east-1c"
   nullable = false
 }
 
@@ -58,16 +58,16 @@ resource "aws_instance" "ivory" {
   ami = data.aws_ssm_parameter.ami.value
   availability_zone = var.zone
   instance_type = "r8i.48xlarge"
-  key_name = "ivory-key-pair"
+  key_name = aws_key_pair.ivory.key_name
   tags = {
     Name = "ivory"
   }
   user_data = <<EOF
 #!/bin/bash
-sudo mkfs.xfs /dev/sdf
+sudo mkfs.xfs /dev/sdh
 sudo mkdir -p /u02
 sudo mount /dev/sdh /u02
-sudo echo '/dev/sdh /u02 xfs defaults 0 0' >> /etc/fstab
+sudo bash -c "echo '/dev/sdh /u02 xfs defaults 0 0' >> /etc/fstab"
 sudo mount -a
 EOF
 }
@@ -192,6 +192,7 @@ output "ivory_public_DNS" {
 output "ivory_public_key" {
   description = "Public key of ivory-key-pair"
   value       = tls_private_key.ivory.public_key_openssh
+  sensitive   = true
 }
 
 output "ivory_private_key" {
