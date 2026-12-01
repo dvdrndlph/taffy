@@ -1,0 +1,26 @@
+#!/bin/bash
+set -x
+set -e
+
+sudo dnf install -y lz4 libicu libxslt python3
+
+base_url=https://github.com/IvorySQL/IvorySQL/releases/download/IvorySQL_5.6
+rpm_file=IvorySQL-5.6-74c405c-20261016.x86_64.rpm
+md5_file=${rpm_file}.md5
+
+rpm_url=${base_url}/${rpm_file}
+md5_url=${base_url}/${md5_file}
+
+wget -O $rpm_file $rpm_url
+wget -O $md5_file $md5_url
+chksum_expected=$(cat $md5_file)
+chksum=$(md5sum $rpm_file)
+
+if [ "$chksum" != "$chksum_expected" ]; then
+    echo "Bad IvorySQL RPM download"
+    exit 1
+fi
+
+sudo dnf --disablerepo=* localinstall $rpm_file -y
+
+rm -f $rpm_file $md5_file

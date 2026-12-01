@@ -1,0 +1,26 @@
+#!/bin/bash
+set -x
+set -e
+tstamp=$(date '+%Y%m%d_%H%M%S')
+
+export logdir=/var/log/ivorysql
+export pgroot=/u02/postgres/ivory-5
+if [ -d "$pgroot" ]; then
+    sudo rm -fr $pgroot
+fi
+
+export PATH=/usr/ivory-5/bin:$PATH
+export PGDATA=${pgroot}/data
+
+sudo mkdir -p $PGDATA
+sudo chown -R ivorysql:ivorysql $pgroot
+sudo mkdir -p $logdir
+sudo chown -R ivorysql:ivorysql $logdir
+
+sudo -u ivorysql bash -c 'source ~/.bashrc && initdb -D $PGDATA'
+sudo -u ivorysql mv $PGDATA/postgresql.conf $PGDATA/postgresql.conf.$tstamp
+sudo cp postgresql.conf $PGDATA/postgresql.conf
+sudo chown ivorysql:ivorysql $PGDATA/postgresql.conf
+
+sudo -u ivorysql bash -c 'source ~/.bashrc && pg_ctl -D $PGDATA start'
+

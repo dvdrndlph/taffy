@@ -1,0 +1,22 @@
+---
+- name: Install IvorySQL
+  hosts: myhosts
+  become: yes
+  vars:
+    ivorysql_version: "5.4"
+    ivorysql_repo_url: "https://repo.ivorysql.org/ivorysql-${ivorysql_version}/rpm"
+    ivorysql_data_dir: "/u02/postgres/ivory-5/data"
+
+  tasks:
+    - name: Add IvorySQL repository
+      yum_repository:
+        name: ivorysql
+        description: IvorySQL Repo
+        baseurl: "{{ ivorysql_repo_url }}"
+        gpgcheck: yes
+        enabled: yes
+
+    - name: Install IvorySQL
+      yum:
+        name: ivorysql
+        state: present
