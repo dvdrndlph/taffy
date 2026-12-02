@@ -12,6 +12,13 @@ fi
 export PATH=/usr/ivory-5/bin:$PATH
 export PGDATA=${pgroot}/data
 
+if ! sudo cat ~ivorysql/.bashrc | grep /usr/ivory-5/bin; then
+    sudo bash -c 'echo -e "export PATH=/usr/ivory-5/bin:\$PATH" >> ~ivorysql/.bashrc'
+fi
+if ! sudo cat ~ivorysql/.bashrc | grep PGDATA; then
+    sudo bash -c "echo -e 'export PGDATA=$PGDATA' >> ~ivorysql/.bashrc"
+fi
+
 sudo mkdir -p $PGDATA
 sudo chown -R ivorysql:ivorysql $pgroot
 sudo mkdir -p $logdir

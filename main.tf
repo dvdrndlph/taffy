@@ -38,12 +38,6 @@ data "aws_ssm_parameter" "ami" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
-/*
-resource "aws_s3_bucket" "example" {
-  bucket = "unique-crdw-test-bucket-12345"
-}
-*/
-
 resource "tls_private_key" "ivory" {
   algorithm = "RSA"
   rsa_bits  = 4096
@@ -57,18 +51,21 @@ resource "aws_key_pair" "ivory" {
 resource "aws_instance" "ivory" {
   ami = data.aws_ssm_parameter.ami.value
   availability_zone = var.zone
-  instance_type = "r8i.48xlarge"
+  instance_type = "r8i.32xlarge"
   key_name = aws_key_pair.ivory.key_name
   tags = {
     Name = "ivory"
   }
   user_data = <<EOF
 #!/bin/bash
-sudo mkfs.xfs /dev/sdh
-sudo mkdir -p /u02
-sudo mount /dev/sdh /u02
-sudo bash -c "echo '/dev/sdh /u02 xfs defaults 0 0' >> /etc/fstab"
-sudo mount -a
+set -e
+mkfs -t xfs /dev/nvme1n1
+mkdir /u02
+mount /dev/nvme1n1 /u02
+uuid=$(sudo blkid | egrep ^/dev/nvme1n1 | cut -d\" -f2)
+bash -c "echo 'UUID=$uuid /u02 xfs defaults,nofail 0 2' >> /etc/fstab"
+umount /u02
+mount -a
 EOF
 }
 
