@@ -1,0 +1,7 @@
+#!/bin/bash
+set -x
+set -e
+tstamp=$(date '+%Y%m%d_%H%M%S')
+
+sudo -u ivorysql bash -c 'pgbench -iq -s 4000 --unlogged --fillfactor 10 -I dtg pgbench_test'
+sudo -u ivorysql bash -c 'time pgbench -c 1 -j 32 -T 30 -M prepared -f join.sql -n pgbench_test'
