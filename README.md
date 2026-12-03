@@ -9,6 +9,10 @@ git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 For workshop, open link provided by AWS in a browser. Do this:
 
 1. Accept agreement.
+1. Open the IAM dashboard and click *Roles*.
+1. Create a new role called `Terraformer` for the *AWS Service* EC2. Add the following permissions to this role:
+   - AdministratorAccess
+   - SystemAdministrator
 2. Create an EC2 instance with the following settings:
    - Name: `tofu`
    - OS image: `Amazon Linux`
@@ -16,6 +20,10 @@ For workshop, open link provided by AWS in a browser. Do this:
    - Key pair: `tofu.pem` (Save to `~/Downloads/tofu.pem`.)
    - Network settings::Select existing security group: `default`
    - Advanced details::User data: Choose file `tofuify` from the repo root directory.
+2. Open the `tofu` EC2 instance and modify its IAM role:
+   - *Actions* --> *Security* --> *Modify IAM Role*
+   - Select `Terraformer` from the pick list.
+   - Click *Update IAM role*.
 3. Update your shell configuration, using the public IP address of the EC2 instance you just created like so:
 ```
 export TOFU_IP=35.173.223.92
