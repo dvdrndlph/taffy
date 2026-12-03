@@ -26,8 +26,12 @@ alias tf="ssh -i ~/Downloads/tofu.pem ec2-user@${TOFU_IP}"
 ```
 $ tf
 ```
-6. Clone this repo on `tofu`: `git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git`.
-7. Terraform from `tofu`:
+6. Clone this repo on the `tofu` system:
+```
+git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git`
+```
+7. `$ cd taffy`
+8. Terraform:
 ```
 $ tofu init
 $ tofu validate
