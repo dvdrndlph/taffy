@@ -45,4 +45,21 @@ $ tofu init
 $ tofu validate
 $ tofu apply
 ```
+9. Set up ssh connection to `ivory`:
+```
+$ source ./antsy
+```
+10. The public IP address for `ivory` is spewed out and saved in the `IVORY_HOST` environment variable. You can also 
+look it up through the EC2 dashboard. At this point, we don't have ansible figured out. The script above copied some
+scripts to `~/ansible` on the `ivory` system. Go there:
+```
+$ ssh $IVORY_HOST
+```
+And do stuff:
+```
+$ cd ansible
+$ ./instally
+$ ./configgy
+$ ./testy
+```
 

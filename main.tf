@@ -48,25 +48,42 @@ resource "aws_key_pair" "ivory" {
   public_key = tls_private_key.ivory.public_key_openssh
 }
 
+resource "aws_security_group" "ec2_sg" {
+  name        = "ec2-security-group"
+  description = "Security group for EC2 instance"
+
+  ingress {
+    protocol  = -1
+    self      = true
+    from_port = 0
+    to_port   = 0
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "allow_from_anywhere" {
+  security_group_id = aws_security_group.ec2_sg.id
+  cidr_ipv4 = "0.0.0.0/0"
+  ip_protocol      = "tcp"
+  from_port        = 22
+  to_port          = 22
+}
+
 resource "aws_instance" "ivory" {
   ami = data.aws_ssm_parameter.ami.value
   availability_zone = var.zone
   instance_type = "r8i.32xlarge"
   key_name = aws_key_pair.ivory.key_name
+  vpc_security_group_ids = [aws_security_group.ec2_sg.id]
   tags = {
     Name = "ivory"
   }
-  user_data = <<EOF
-#!/bin/bash
-set -e
-mkfs -t xfs /dev/nvme1n1
-mkdir /u02
-mount /dev/nvme1n1 /u02
-uuid=$(sudo blkid | egrep ^/dev/nvme1n1 | cut -d\" -f2)
-bash -c "echo 'UUID=$uuid /u02 xfs defaults,nofail 0 2' >> /etc/fstab"
-umount /u02
-mount -a
-EOF
 }
 
 resource "aws_ebs_volume" "ivory" {

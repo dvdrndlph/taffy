@@ -3,7 +3,11 @@ set -x
 tofu output -raw ivory_private_key > ~/.ssh/id_rsa
 chmod 600 ~/.ssh/id_rsa
 export IVORY_HOST=$(tofu output -raw ivory_public_ip)
-cd ansible
-echo "[myhosts]
-$IVORY_HOST" > inventory.ini
-ansible myhosts -m ping -i inventory.ini
+
+# cd ansible
+# echo "[myhosts]
+# $IVORY_HOST" > inventory.ini
+# ansible myhosts -m ping -i inventory.ini
+
+scp -r ./ansible $IVORY_HOST:~
+

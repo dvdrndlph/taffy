@@ -3,6 +3,14 @@ set -x
 set -e
 tstamp=$(date '+%Y%m%d_%H%M%S')
 
+sudo mkfs -t xfs /dev/nvme1n1
+sudo mkdir /u02
+sudo mount /dev/nvme1n1 /u02
+uuid=$(sudo blkid | egrep ^/dev/nvme1n1 | cut -d\" -f2)
+sudo bash -c "echo 'UUID=$uuid /u02 xfs defaults,nofail 0 2' >> /etc/fstab"
+sudo umount /u02
+sudo mount -a
+
 export logdir=/var/log/ivorysql
 export pgroot=/u02/postgres/ivory-5
 if [ -d "$pgroot" ]; then
