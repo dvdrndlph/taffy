@@ -9,53 +9,53 @@ git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 For workshop, open link provided by AWS in a browser. Do this:
 
 1. Accept agreement.
-1. Open the IAM dashboard and click *Roles*.
-1. Create a new role called `Terraformer` for the *AWS Service* EC2. Add the following permissions to this role:
+2. Open the IAM dashboard and click *Roles*.
+3. Create a new role called `Terraformer` for the *AWS Service* EC2. Add the following permissions to this role:
    - AdministratorAccess
    - SystemAdministrator
-2. Create an EC2 instance with the following settings:
+4. Create an EC2 instance with the following settings:
    - Name: `tofu`
    - OS image: `Amazon Linux`
    - Instance type: `t2.large`
    - Key pair: `tofu.pem` (Save to `~/Downloads/tofu.pem`.)
    - Network settings::Select existing security group: `default`
    - Advanced details::User data: Choose file `tofuify` from the repo root directory.
-2. Open the `tofu` EC2 instance and modify its IAM role:
+5. Open the `tofu` EC2 instance and modify its IAM role:
    - *Actions* --> *Security* --> *Modify IAM Role*
    - Select `Terraformer` from the pick list.
    - Click *Update IAM role*.
-3. Update your shell configuration, using the public IP address of the EC2 instance you just created like so:
+6. Update your shell configuration, using the public IP address of the EC2 instance you just created like so:
 ```
 export TOFU_IP=35.173.223.92
 alias tf="ssh -i ~/Downloads/tofu.pem ec2-user@${TOFU_IP}"
 ```
-4. Open a new shell.
-5. Log into the `tofu` EC2 instance:
+7. Open a new shell.
+8. Log into the `tofu` EC2 instance:
 ```
 $ tf
 ```
-6. Clone this repo on the `tofu` system:
+9. Clone this repo on the `tofu` system:
 ```
 git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git`
 ```
-7. `$ cd taffy`
-8. Terraform:
+10. `$ cd taffy`
+11. Terraform:
 ```
 $ tofu init
 $ tofu validate
 $ tofu apply
 ```
-9. Set up ssh connection to `ivory`:
+12. Set up ssh connection to `ivory`:
 ```
 $ source ./antsy
 ```
-10. The public IP address for `ivory` is spewed out and saved in the `IVORY_HOST` environment variable. You can also 
+13. The public IP address for `ivory` is spewed out and saved in the `IVORY_HOST` environment variable. You can also 
 look it up through the EC2 dashboard. At this point, we don't have ansible figured out. The script above copied some
 scripts to `~/ansible` on the `ivory` system. Go there:
 ```
 $ ssh $IVORY_HOST
 ```
-And do stuff:
+14. And do stuff:
 ```
 $ cd ansible
 $ ./instally
