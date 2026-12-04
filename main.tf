@@ -88,10 +88,10 @@ resource "aws_instance" "ivory" {
 
 resource "aws_ebs_volume" "ivory" {
   availability_zone = var.zone
-  iops = 16000
+  iops = 80000
   region = var.region
-  size = 16000
-  throughput = 1000
+  size = 8000 # 16000
+  throughput = 2000
   type = "gp3"
   tags = {
     Name = "ebs_ivory"
