@@ -36,26 +36,26 @@ $ tf
 ```
 9. Clone this repo on the `tofu` system:
 ```
-git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git`
+$ git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
+$ cd taffy
 ```
-10. `$ cd taffy`
-11. Terraform:
+10. Terraform:
 ```
 $ tofu init
 $ tofu validate
 $ tofu apply
 ```
-12. Set up ssh connection to `ivory`:
+11. Set up ssh connection to `ivory`:
 ```
 $ source ./antsy
 ```
-13. The public IP address for `ivory` is spewed out and saved in the `IVORY_HOST` environment variable. You can also 
+12. The public IP address for `ivory` is spewed out and saved in the `IVORY_HOST` environment variable. You can also 
 look it up through the EC2 dashboard. At this point, we don't have ansible figured out. The script above copied some
 scripts to `~/ansible` on the `ivory` system. Go there:
 ```
 $ ssh $IVORY_HOST
 ```
-14. And do stuff:
+13. And do stuff:
 ```
 $ cd ansible
 $ ./instally
