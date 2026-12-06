@@ -1,7 +1,22 @@
 #!/bin/bash
+# Run as ivorysql user.
+# nohup ./testy &
 set -x
 set -e
-tstamp=$(date '+%Y%m%d_%H%M%S')
 
-sudo -u ivorysql bash -c 'pgbench -iq -s 4000 --unlogged --fillfactor 10 -I dtg pgbench_test'
-sudo -u ivorysql bash -c 'time pgbench -c 1 -j 32 -T 30 -M prepared -f join.sql -n pgbench_test'
+tstamp=$(date '+%Y%m%d_%H%M%S')
+output_dir=/tmp/testy/$tstamp
+mkdir -p $output_dir
+
+declare -A db_size=([teeny]=10 [tiny]=100 [small]=1000 [medium]=1000 [large]=5000 [xlarge]=10000 [xxlarge]=50000)
+declare -A fill_factor=([teeny]=10 [tiny]=25 [small]=50 [medium]=75 [large]=100 [xlarge]=100 [xxlarge]=100)
+
+db_list="teeny tiny small medium large xlarge xxlarge"
+
+# Warm up.
+# time pgbench -c 1 -j 32 -T 300 -M prepared -S -n pgbench_medium
+
+for db_name in $db_list; do
+    time pgbench -c 1 -j 32 -T 100 -M prepared -S -n pgbench_${db_name} > ${output_dir}/select_T100_${db_name}.txt
+    time pgbench -c 1 -j 32 -T 100 -M prepared -f ./join.sql -n pgbench_${db_name} > ${output_dir}/join_T100_${db_name}.txt
+done

@@ -13,6 +13,8 @@ scp -r ./ansible $IVORY_HOST:~
 
 set +x
 
-echo -e "alias ivory='ssh $IVORY_HOST'" >> ~/.bashrc
+if ! cat ~/.bashrc | grep ivory ; then
+    echo -e "alias ivory='ssh $IVORY_HOST'" >> ~/.bashrc
+fi
 
 echo "To log into ivory: source ~/.bashrc and run "ivory" command."

@@ -1,0 +1,19 @@
+#!/bin/bash
+# Run this as the ivorysql user.
+
+set -x
+tstamp=$(date '+%Y%m%d_%H%M%S')
+
+declare -A db_size=([teeny]=10 [tiny]=100 [small]=1000 [medium]=1000 [large]=5000 [xlarge]=10000)
+declare -A fill_factor=([teeny]=10 [tiny]=25 [small]=50 [medium]=75 [large]=100 [xlarge]=100)
+for key in "${!db_size[@]}"; do
+ db_name="pgbench_$key"
+ createdb $db_name
+done
+
+set -e
+for key in "${!db_size[@]}"; do
+ db_name="pgbench_$key"
+ pgbench -iq -s ${db_size[$key]} --unlogged --fillfactor ${fill_factor[$key]} $db_name
+done
+
