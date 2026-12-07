@@ -55,7 +55,7 @@ scripts to `~/ansible` on the `ivory` system. Go there:
 ```
 ssh $IVORY_HOST
 ```
-13. Configure IvorySQL:
+13. Running on `ivory`, configure IvorySQL:
 ```
 cd ansible
 ./instally
@@ -66,4 +66,7 @@ cd ansible
 ./datya
 ./testy
 ```
+`datya` generates test data and `testy` runs test cases, deploying output to `/tmp` in a timestamp directory.
+
+TODO: Push the test data to Redshift instance and time similar test queries.
 
