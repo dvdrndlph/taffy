@@ -7,7 +7,9 @@ git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 ```
 
 ## Workshop deployment
-<img width="831" height="602" alt="image" src="https://github.com/user-attachments/assets/9c6904f0-679c-4c4f-af94-ba0fe3e091e5" />
+<img width="831" height="602" alt="image" src="https://github.com/user-attachments/assets/3c5463bb-c219-4d46-b88b-d6d8dfb5bc0d" />
+
+
 
 ### IvorySQL (required)
 For workshop, open link provided by AWS in a browser. Do this:
