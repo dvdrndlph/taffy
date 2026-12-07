@@ -32,34 +32,38 @@ alias tf="ssh -i ~/Downloads/tofu.pem ec2-user@${TOFU_IP}"
 7. Open a new shell.
 8. Log into the `tofu` EC2 instance:
 ```
-$ tf
+tf
 ```
 9. Clone this repo on the `tofu` system:
 ```
-$ git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
-$ cd taffy
+git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
+cd taffy
 ```
 10. Terraform:
 ```
-$ tofu init
-$ tofu validate
-$ tofu apply
+tofu init
+tofu validate
+tofu apply
 ```
 11. Set up ssh connection to `ivory`:
 ```
-$ source ./antsy
+source ./antsy
 ```
 12. The public IP address for `ivory` is spewed out and saved in the `IVORY_HOST` environment variable. You can also 
 look it up through the EC2 dashboard. At this point, we don't have ansible figured out. The script above copied some
 scripts to `~/ansible` on the `ivory` system. Go there:
 ```
-$ ssh $IVORY_HOST
+ssh $IVORY_HOST
 ```
-13. And do stuff:
+13. Configure IvorySQL:
 ```
-$ cd ansible
-$ ./instally
-$ ./configgy
-$ ./testy
+cd ansible
+./instally
+./configgy
+```
+14. Copy the `ansible` directory to the `ivorysql` user's home directory and execute the following as the `ivorysql` user:
+```
+./datya
+./testy
 ```
 
