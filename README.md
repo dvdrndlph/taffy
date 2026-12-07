@@ -6,6 +6,7 @@ Clone like so:
 git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 ```
 
+## Workshop deployment
 For workshop, open link provided by AWS in a browser. Do this:
 
 1. Accept agreement.
@@ -68,5 +69,9 @@ cd ansible
 ```
 `datya` generates test data and `testy` runs test cases, deploying output to `/tmp` in a timestamp directory.
 
+## Redshift deployment
 TODO: Push the test data to Redshift instance and time similar test queries.
+
+## SQL Server deployment
+TODO: Cheat with RDS?
 
