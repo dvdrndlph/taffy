@@ -12,62 +12,64 @@ git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 
 
 ### IvorySQL (required)
-For workshop, open link provided by AWS in a browser. Do this:
+For workshop, open link provided by AWS in a browser. We must start by creating a new EC2 instance on which we can run OpenTofu (a Terraform fork):
 
 1. Accept agreement.
-2. Open the IAM dashboard and click *Roles*.
-3. Create a new role called `Terraformer` for the *AWS Service* EC2. Add the following permissions to this role:
+1. Open the IAM dashboard and click *Roles*.
+1. Create a new role called `Terraformer` for the *AWS Service* EC2. Add the following permissions to this role:
    - AdministratorAccess
    - SystemAdministrator
-4. Create an EC2 instance with the following settings:
+1. Add an inbound rule to the default security group to allow `ssh` on port 22 from `0.0.0.0/0'. 
+1. Create an EC2 instance with the following settings:
    - Name: `tofu`
    - OS image: `Amazon Linux`
    - Instance type: `t2.large`
    - Key pair: `tofu.pem` (Save to `~/Downloads/tofu.pem` and run `chmod 400 ~/Downloads/tofu.pem`.)
    - Network settings::Select existing security group: `default`
    - Advanced details::User data: Choose file `tofuify` from the repo root directory.
-5. Open the `tofu` EC2 instance in the dashboard (by clicking its ID link in the *Success* message), note its assigned *Public IPv4 address*, and modify its IAM role:
+1. Open the `tofu` EC2 instance in the dashboard (by clicking its ID link in the *Success* message), note its assigned *Public IPv4 address*, and modify its IAM role:
    - *Actions* --> *Security* --> *Modify IAM Role*
    - Select `Terraformer` from the pick list.
    - Click *Update IAM role*.
-6. Log into the `tofu` instance via `ssh` and update your shell configuration, using the public IP address of the EC2 instance you just created like so:
+1. Update your shell configuration, using the public IP address of the EC2 instance you just created:
 ```
 export TOFU_IP=35.173.223.92
 alias tf="ssh -i ~/Downloads/tofu.pem ec2-user@${TOFU_IP}"
 ```
-7. Open a new shell.
-8. Log into the `tofu` EC2 instance:
+Now log into the new `tofu` EC2 instance via `ssh`:
+1. Open a new shell.
+2. Log into the `tofu` EC2 instance:
 ```
 tf
 ```
-9. Clone this repo on the `tofu` system:
+3. Clone this repo on the `tofu` system:
 ```
 git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 cd taffy
 ```
-10. Terraform:
+4. Terraform:
 ```
 tofu init
 tofu validate
 tofu apply
 ```
-11. Set up ssh connection to `ivory`:
+5. Set up ssh connection to `ivory`:
 ```
 source ./antsy
 ```
-12. The public IP address for `ivory` is spewed out and saved in the `IVORY_HOST` environment variable. You can also 
+6. The public IP address for `ivory` is spewed out and saved in the `IVORY_HOST` environment variable. You can also 
 look it up through the EC2 dashboard. At this point, we don't have ansible figured out. The script above copied some
 scripts to `~/ansible` on the `ivory` system. Go there:
 ```
 ssh $IVORY_HOST
 ```
-13. Running on `ivory`, configure IvorySQL:
+7. Running on `ivory`, configure IvorySQL:
 ```
 cd ansible
 ./instally
 ./configgy
 ```
-14. Copy the `ansible` directory to the `ivorysql` user's home directory and execute the following as the `ivorysql` user:
+8. Copy the `ansible` directory to the `ivorysql` user's home directory and execute the following as the `ivorysql` user:
 ```
 ./datya
 ./testy
@@ -79,4 +81,12 @@ TODO: Push the test data to Redshift instance and time similar test queries.
 
 ### SQL Server (optional)
 TODO: Cheat with RDS?
+
+## Troubleshooting
+On Mac, `ssh` can get wonky. Try this:
+```
+eval "$(ssh-agent -s)"
+ssh-add ~/Downloads/tofu.pem
+ssh-add -l
+```
 
