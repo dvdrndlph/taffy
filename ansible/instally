@@ -24,3 +24,16 @@ fi
 sudo dnf --disablerepo=* localinstall $rpm_file -y
 
 rm -f $rpm_file $md5_file
+
+# Install sling to well-known place.
+cd /usr/local/bin
+
+# Download latest binary.
+sudo curl -LO 'https://github.com/slingdata-io/sling-cli/releases/latest/download/sling_linux_amd64.tar.gz' \
+  && sudo tar xf sling_linux_amd64.tar.gz \
+  && sudo rm -f sling_linux_amd64.tar.gz \
+  && sudo chmod +x sling
+
+# You're good to go!
+cd -
+sling --version
