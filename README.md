@@ -26,7 +26,7 @@ For workshop, open link provided by AWS in a browser. Do this:
    - Key pair: `tofu.pem` (Save to `~/Downloads/tofu.pem`.)
    - Network settings::Select existing security group: `default`
    - Advanced details::User data: Choose file `tofuify` from the repo root directory.
-5. Open the `tofu` EC2 instance and modify its IAM role:
+5. Open the `tofu` EC2 instance (by clicking its ID link in the *Success* message) and modify its IAM role:
    - *Actions* --> *Security* --> *Modify IAM Role*
    - Select `Terraformer` from the pick list.
    - Click *Update IAM role*.
