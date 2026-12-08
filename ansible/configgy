@@ -42,3 +42,7 @@ sudo chown ivorysql:ivorysql $PGDATA/postgresql.conf
 
 sudo -u ivorysql bash -c 'source ~/.bashrc && pg_ctl -D $PGDATA start'
 
+if ! sudo cat ~.bashrc | grep 'alias ivy'; then
+    echo -e 'alias ivy="sudo su - ivorysql"' >> ~/.bashrc
+fi
+
