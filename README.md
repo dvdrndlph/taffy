@@ -70,7 +70,7 @@ cd ansible
 ./instally
 ./configgy
 ```
-8. Copy the `ansible` directory to the `ivorysql` user's home directory and execute the following as the `ivorysql` user:
+8. Execute the following as the `ivorysql` user:
 ```
 ./datya
 ./testy
