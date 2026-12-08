@@ -337,15 +337,17 @@ resource "aws_redshift_cluster" "main" {
   automated_snapshot_retention_period = 7
   preferred_maintenance_window        = "sun:05:00-sun:05:30"
 
-  # Audit logging
-  logging {
-    enable        = true
-    bucket_name   = aws_s3_bucket.redshift_logs.bucket
-    s3_key_prefix = "redshift-logs/"
-  }
-
   tags = {
     Environment = "production"
   }
+}
+
+###############################################################################
+# Redshift — Audit Logging
+###############################################################################
+resource "aws_redshift_logging" "main" {
+  cluster_identifier = aws_redshift_cluster.main.cluster_identifier
+  bucket_name        = aws_s3_bucket.redshift_logs.bucket
+  s3_key_prefix      = "redshift-logs/"
 }
 
