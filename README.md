@@ -23,7 +23,7 @@ For workshop, open link provided by AWS in a browser. Do this:
    - Name: `tofu`
    - OS image: `Amazon Linux`
    - Instance type: `t2.large`
-   - Key pair: `tofu.pem` (Save to `~/Downloads/tofu.pem`.)
+   - Key pair: `tofu.pem` (Save to `~/Downloads/tofu.pem` and run `chmod 400 ~/Downloads/tofu.pem`.)
    - Network settings::Select existing security group: `default`
    - Advanced details::User data: Choose file `tofuify` from the repo root directory.
 5. Open the `tofu` EC2 instance in the dashboard (by clicking its ID link in the *Success* message), note its assigned *Public IPv4 address*, and modify its IAM role:
