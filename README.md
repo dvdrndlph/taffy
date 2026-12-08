@@ -51,7 +51,8 @@ cd taffy
 ```
 tofu init
 tofu validate
-tofu apply
+tofu plan
+tofu apply --auto-approve
 ```
 5. Set up ssh connection to `ivory`:
 ```
