@@ -16,5 +16,8 @@ set +x
 if ! cat ~/.bashrc | grep ivory ; then
     echo -e "alias ivory='ssh $IVORY_HOST'" >> ~/.bashrc
 fi
+if ! sudo cat ~/.bashrc | grep 'set -o vi'; then
+    echo -e 'set -o vi' >> ~/.bashrc
+fi
 
 echo "To log into ivory: source ~/.bashrc and run "ivory" command."
