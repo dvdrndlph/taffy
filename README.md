@@ -72,10 +72,10 @@ cd ansible
 ```
 8. Execute the following as the `ivorysql` user:
 ```
-./datya
-./testy
+nohup ./datya &
+nohup ./testy &
 ```
-`datya` generates test data and `testy` runs test cases, deploying output to `/tmp` in a timestamp directory.
+Use `nohup` to ensure the jobs run to completion. Idle shells get killed in a hurry. `datya` generates test data and `testy` runs test cases, deploying output to `/tmp` in a timestamp directory.
 
 ### Redshift (optional)
 TODO: Push the test data to Redshift instance and time similar test queries.
