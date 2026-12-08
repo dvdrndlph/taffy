@@ -1,0 +1,28 @@
+# Networking
+aws_region                     = "us-east-1"
+vpc_cidr                       = "10.0.0.0/16"
+ivory_subnet_cidr              = "10.0.1.0/24"
+ivory_subnet_az                = "us-east-1c"
+redshift_subnet_cidr           = "10.0.2.0/24"
+redshift_subnet_az             = "us-east-1c"
+redshift_secondary_subnet_cidr = "10.0.3.0/24"
+redshift_secondary_subnet_az   = "us-east-1b"
+
+# Ivory EC2
+ivory_ami_name      = "my-ami-name-*"   # replace with your AMI name or pattern
+ivory_ami_owner     = "self"            # or "amazon", "aws-marketplace", or account ID
+ivory_instance_type = "r8i.32xlarge"
+
+# Ivory EC2 — Data Volume
+ivory_data_volume_size       = 8000
+ivory_data_volume_iops       = 4000
+ivory_data_volume_throughput = 1000
+
+
+# Redshift
+redshift_cluster_identifier = "my-redshift-cluster"
+redshift_node_type          = "ra3.xlplus"
+redshift_number_of_nodes    = 2
+redshift_master_username    = "admin"
+redshift_kms_alias          = "alias/redshift-crdw"
+

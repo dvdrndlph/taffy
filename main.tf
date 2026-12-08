@@ -1,62 +1,187 @@
-// main.tf
+data "aws_caller_identity" "current" {}
 
-variable "environment" {
-  description = "Environment name (dev, staging, production)"
-  type        = string
-  default = "production"
-}
 
-variable "region" {
-  type = string
-  description = "The region where the magic happens"
-  default = "us-east-1"
-  nullable = false
-}
+###############################################################################
+# AMI — looked up dynamically by name
+###############################################################################
+data "aws_ami" "ivory" {
+  most_recent = true
+  owners      = [var.ivory_ami_owner]
 
-variable "zone" {
-  type = string
-  description = "The availability zone where the magic happens"
-  default = "us-east-1c"
-  nullable = false
-}
+  filter {
+    name   = "name"
+    values = [var.ivory_ami_name]
+  }
 
-terraform {
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 6.0"
-    }
+  filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+
+  filter {
+    name   = "state"
+    values = ["available"]
   }
 }
 
-provider "aws" {
-  region = var.region
+
+###############################################################################
+# Key Pair — looked up from existing key pair in AWS
+###############################################################################
+data "aws_key_pair" "ivory" {
+  key_name = "ivory-key-pair"
 }
 
-# Get the latest AL2023 AMI for the instance architecture
-data "aws_ssm_parameter" "ami" {
-  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+
+###############################################################################
+# VPC
+###############################################################################
+resource "aws_vpc" "main" {
+  cidr_block           = var.vpc_cidr
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+
+  tags = {
+    Name = "main-vpc"
+  }
 }
 
-resource "tls_private_key" "ivory" {
-  algorithm = "RSA"
-  rsa_bits  = 4096
+
+###############################################################################
+# Internet Gateway — for ivory EC2 public access
+###############################################################################
+resource "aws_internet_gateway" "main" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name = "main-igw"
+  }
 }
 
-resource "aws_key_pair" "ivory" {
-  key_name   = "ivory-key-pair"
-  public_key = tls_private_key.ivory.public_key_openssh
+
+###############################################################################
+# Subnets
+###############################################################################
+
+# Public subnet — ivory EC2
+resource "aws_subnet" "ivory" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = var.ivory_subnet_cidr
+  availability_zone       = var.ivory_subnet_az
+  map_public_ip_on_launch = true
+
+  tags = {
+    Name = "ivory-subnet"
+  }
 }
 
-resource "aws_security_group" "ec2_sg" {
+# Private subnet — Redshift primary
+resource "aws_subnet" "redshift_primary" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = var.redshift_subnet_cidr
+  availability_zone       = var.redshift_subnet_az
+  map_public_ip_on_launch = false
+
+  tags = {
+    Name = "redshift-primary-subnet"
+  }
+}
+
+# Private subnet — Redshift secondary (different AZ for multi-node)
+resource "aws_subnet" "redshift_secondary" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = var.redshift_secondary_subnet_cidr
+  availability_zone       = var.redshift_secondary_subnet_az
+  map_public_ip_on_launch = false
+
+  tags = {
+    Name = "redshift-secondary-subnet"
+  }
+}
+
+
+###############################################################################
+# Route Tables
+###############################################################################
+
+# Public route table — routes internet traffic via IGW for ivory subnet
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.main.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.main.id
+  }
+
+  tags = {
+    Name = "public-rt"
+  }
+}
+
+resource "aws_route_table_association" "ivory" {
+  subnet_id      = aws_subnet.ivory.id
+  route_table_id = aws_route_table.public.id
+}
+
+# Private route table — Redshift subnets have no internet route
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name = "private-rt"
+  }
+}
+
+resource "aws_route_table_association" "redshift_primary" {
+  subnet_id      = aws_subnet.redshift_primary.id
+  route_table_id = aws_route_table.private.id
+}
+
+resource "aws_route_table_association" "redshift_secondary" {
+  subnet_id      = aws_subnet.redshift_secondary.id
+  route_table_id = aws_route_table.private.id
+}
+
+
+###############################################################################
+# KMS Key — for Redshift encryption
+###############################################################################
+resource "aws_kms_key" "redshift" {
+  description             = "KMS key for Redshift encryption"
+  deletion_window_in_days = 10
+  enable_key_rotation     = true
+}
+
+resource "aws_kms_alias" "redshift" {
+  name          = var.redshift_kms_alias
+  target_key_id = aws_kms_key.redshift.key_id
+}
+
+
+###############################################################################
+# Ivory EC2 — Security Group
+###############################################################################
+resource "aws_security_group" "ivory_sg" {
   name        = "ec2-security-group"
   description = "Security group for EC2 instance"
+  vpc_id      = aws_vpc.main.id
 
+  # Self-referencing rule — all traffic within the same SG
   ingress {
-    protocol  = -1
-    self      = true
-    from_port = 0
-    to_port   = 0
+    description = "All traffic from self"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    self        = true
+  }
+
+  # SSH from anywhere
+  ingress {
+    description = "SSH"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   egress {
@@ -65,152 +190,162 @@ resource "aws_security_group" "ec2_sg" {
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
+
+  tags = {
+    Name = "ec2-security-group"
+  }
 }
 
-resource "aws_vpc_security_group_ingress_rule" "allow_from_anywhere" {
-  security_group_id = aws_security_group.ec2_sg.id
-  cidr_ipv4 = "0.0.0.0/0"
-  ip_protocol      = "tcp"
-  from_port        = 22
-  to_port          = 22
-}
 
+###############################################################################
+# Ivory EC2 — Instance
+###############################################################################
 resource "aws_instance" "ivory" {
-  ami = data.aws_ssm_parameter.ami.value
-  availability_zone = var.zone
-  instance_type = "r8i.32xlarge"
-  key_name = aws_key_pair.ivory.key_name
-  vpc_security_group_ids = [aws_security_group.ec2_sg.id]
+  ami           = data.aws_ami.ivory.id
+  instance_type = var.ivory_instance_type
+  subnet_id     = aws_subnet.ivory.id
+  key_name      = data.aws_key_pair.ivory.key_name
+
+  vpc_security_group_ids = [aws_security_group.ivory_sg.id]
+
+  # Root volume: 8 GB gp3
+  root_block_device {
+    volume_type           = "gp3"
+    volume_size           = 8
+    iops                  = 3000
+    throughput            = 125
+    delete_on_termination = true
+    encrypted             = false
+  }
+
+  # Data volume: gp3
+  ebs_block_device {
+    device_name           = "/dev/sdh"
+    volume_type           = "gp3"
+    volume_size           = var.ivory_data_volume_size
+    iops                  = var.ivory_data_volume_iops
+    throughput            = var.ivory_data_volume_throughput
+    delete_on_termination = false
+    encrypted             = false
+  }
+
   tags = {
     Name = "ivory"
   }
 }
 
-resource "aws_ebs_volume" "ivory" {
-  availability_zone = var.zone
-  iops = 80000
-  region = var.region
-  size = 8000 # 16000
-  throughput = 2000
-  type = "gp3"
+
+###############################################################################
+# Redshift — Security Group
+###############################################################################
+resource "aws_security_group" "redshift_sg" {
+  name        = "redshift-sg"
+  description = "Allow Redshift access from ivory EC2 instance"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    description     = "Redshift from ivory EC2"
+    from_port       = 5439
+    to_port         = 5439
+    protocol        = "tcp"
+    security_groups = [aws_security_group.ivory_sg.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   tags = {
-    Name = "ebs_ivory"
+    Name = "redshift-sg"
   }
 }
 
-resource "aws_volume_attachment" "ebs_att" {
-  device_name = "/dev/sdh"
-  volume_id   = aws_ebs_volume.ivory.id
-  instance_id = aws_instance.ivory.id
-}
 
-variable "cluster_id" {
-  description = "Identifier for the Redshift cluster"
-  type        = string
-  default     = "crdw-redshift-cluster"
-}
-
-resource "aws_redshift_cluster" "red" {
-  availability_zone   = var.zone
-  cluster_identifier  = var.cluster_id
-  cluster_type        = "multi-node"
-  database_name       = "crdw"
-  master_username     = "redshifter"
-  master_password     = "R3d_And_$h1fty"
-  node_type           = "ra3.4xlarge"
-  number_of_nodes     = 2
-  port                = 5439
-  preferred_maintenance_window = "sun:03:00-sun:04:00"
-  automated_snapshot_retention_period = 7
-  skip_final_snapshot = true
-  tags = {
-    Name = "shifty"
-  }
-  # Prevent accidental destruction
-  # lifecycle {
-  # prevent_destroy = true
-  # }
-}
-
-# KMS key for encryption at rest
-resource "aws_kms_key" "redshift" {
-  description             = "KMS key for Redshift encryption"
-  deletion_window_in_days = 30
-  enable_key_rotation     = true
+###############################################################################
+# Redshift — Subnet Group
+###############################################################################
+resource "aws_redshift_subnet_group" "main" {
+  name = "redshift-subnet-group"
+  subnet_ids = [
+    aws_subnet.redshift_primary.id,
+    aws_subnet.redshift_secondary.id
+  ]
 
   tags = {
-    Environment = var.environment
+    Name = "redshift-subnet-group"
   }
 }
 
-# S3 bucket for audit logging
+
+###############################################################################
+# Redshift — S3 Bucket for Audit Logs
+###############################################################################
 resource "aws_s3_bucket" "redshift_logs" {
-  bucket = "${var.cluster_id}-audit-logs"
-  force_destroy = true
+  bucket        = "redshift-crdw-audit-logs-${data.aws_caller_identity.current.account_id}"
+  force_destroy = false
 
   tags = {
-    Environment = var.environment
+    Name = "redshift-crdw-audit-logs"
   }
 }
 
-resource "aws_s3_bucket_policy" "redshift_logs" {
+resource "aws_s3_bucket_server_side_encryption_configuration" "redshift_logs" {
   bucket = aws_s3_bucket.redshift_logs.id
 
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect = "Allow"
-        Principal = {
-          Service = "redshift.amazonaws.com"
-        }
-        Action   = "s3:GetBucketAcl"
-        Resource = aws_s3_bucket.redshift_logs.arn
-      },
-      {
-        Effect = "Allow"
-        Principal = {
-          Service = "redshift.amazonaws.com"
-        }
-        Action   = "s3:PutObject"
-        Resource = "${aws_s3_bucket.redshift_logs.arn}/*"
-      }
-    ]
-  })
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
 }
 
-resource "aws_redshift_logging" "main" {
-  cluster_identifier   = aws_redshift_cluster.red.id
-  log_destination_type = "s3"
-  bucket_name          = aws_s3_bucket.redshift_logs.id
-  s3_key_prefix        = "redshift-logs/"
-  depends_on           = [aws_s3_bucket_policy.redshift_logs]
+resource "aws_s3_bucket_public_access_block" "redshift_logs" {
+  bucket                  = aws_s3_bucket.redshift_logs.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
 }
 
 
-output "ivory_id" {
-  description = "ID of the ivory EC2 instance"
-  value       = aws_instance.ivory.id
+###############################################################################
+# Redshift — Provisioned Cluster
+###############################################################################
+resource "aws_redshift_cluster" "main" {
+  cluster_identifier = var.redshift_cluster_identifier
+  database_name      = "crdw"
+  master_username    = var.redshift_master_username
+  master_password    = var.redshift_password
+
+  cluster_type    = "multi-node"
+  node_type       = var.redshift_node_type
+  number_of_nodes = var.redshift_number_of_nodes
+
+  # Networking — Redshift SG only
+  cluster_subnet_group_name = aws_redshift_subnet_group.main.name
+  vpc_security_group_ids    = [aws_security_group.redshift_sg.id]
+  publicly_accessible       = false
+
+  # Encryption
+  encrypted  = true
+  kms_key_id = aws_kms_key.redshift.arn
+
+  # Backups
+  automated_snapshot_retention_period = 7
+  preferred_maintenance_window        = "sun:05:00-sun:05:30"
+
+  # Audit logging
+  logging {
+    enable        = true
+    bucket_name   = aws_s3_bucket.redshift_logs.bucket
+    s3_key_prefix = "redshift-logs/"
+  }
+
+  tags = {
+    Environment = "production"
+  }
 }
 
-output "ivory_public_ip" {
-  description = "Public IP address of the ivory EC2 instance"
-  value       = aws_instance.ivory.public_ip
-}
-
-output "ivory_public_DNS" {
-  description = "Public IP address of the ivory EC2 instance"
-  value       = aws_instance.ivory.public_dns
-}
-
-output "ivory_public_key" {
-  description = "Public key of ivory-key-pair"
-  value       = tls_private_key.ivory.public_key_openssh
-  sensitive   = true
-}
-
-output "ivory_private_key" {
-  description = "Private key of ivory-key-pair"
-  value       =  tls_private_key.ivory.private_key_pem
-  sensitive   = true
-}
