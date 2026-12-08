@@ -1,15 +1,25 @@
 #!/bin/bash
+# Configure IvorySQL.
 set -x
 set -e
 tstamp=$(date '+%Y%m%d_%H%M%S')
 
-sudo mkfs -t xfs /dev/nvme1n1
-sudo mkdir /u02
-sudo mount /dev/nvme1n1 /u02
-uuid=$(sudo blkid | egrep ^/dev/nvme1n1 | cut -d\" -f2)
-sudo bash -c "echo 'UUID=$uuid /u02 xfs defaults,nofail 0 2' >> /etc/fstab"
-sudo umount /u02
-sudo mount -a
+if ! sudo cat ~.bashrc | grep 'alias ivy'; then
+    echo -e 'alias ivy="sudo su - ivorysql"' >> ~/.bashrc
+fi
+if ! sudo cat ~.bashrc | grep 'set -o vi'; then
+    echo -e "set -o vi" >> ~/.bashrc
+fi
+
+if ! df -h | egrep '/u02$'; then
+    sudo mkfs -t xfs /dev/nvme1n1
+    sudo mkdir /u02
+    sudo mount /dev/nvme1n1 /u02
+    uuid=$(sudo blkid | egrep ^/dev/nvme1n1 | cut -d\" -f2)
+    sudo bash -c "echo 'UUID=$uuid /u02 xfs defaults,nofail 0 2' >> /etc/fstab"
+    sudo umount /u02
+    sudo mount -a
+fi
 
 export logdir=/var/log/ivorysql
 export pgroot=/u02/postgres/ivory-5
@@ -30,6 +40,9 @@ if ! sudo cat ~ivorysql/.bashrc | grep 'set -o vi'; then
     sudo bash -c "echo -e 'set -o vi' >> ~ivorysql/.bashrc"
 fi
 
+sudo cp -fr ~/ansible ~ivorysql
+sudo chown -R ivorysql:ivorysql ~ivorysql/ansible
+
 sudo mkdir -p $PGDATA
 sudo chown -R ivorysql:ivorysql $pgroot
 sudo mkdir -p $logdir
@@ -41,8 +54,3 @@ sudo cp postgresql.conf $PGDATA/postgresql.conf
 sudo chown ivorysql:ivorysql $PGDATA/postgresql.conf
 
 sudo -u ivorysql bash -c 'source ~/.bashrc && pg_ctl -D $PGDATA start'
-
-if ! sudo cat ~.bashrc | grep 'alias ivy'; then
-    echo -e 'alias ivy="sudo su - ivorysql"' >> ~/.bashrc
-fi
-
