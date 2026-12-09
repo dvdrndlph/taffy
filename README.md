@@ -42,7 +42,7 @@ tf
 ```
 3. Clone this repo on the `tofu` system and get ready:
 ```
-git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
+git clone https://github.com/dvdrndlph/taffy.git
 cd taffy
 cp terraform.tfvars.template terraform.tfvars
 ```
