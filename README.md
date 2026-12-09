@@ -103,7 +103,7 @@ connections:
       port: 5432
       database: pgbench_large
       user: redshift
-      password: Sh1fty_Gr33dy
+      password: <redshift_user_password>
       schema: public
       sslmode: disable
     pg_rs_xlarge:
@@ -112,7 +112,7 @@ connections:
       port: 5432
       database: pgbench_xlarge
       user: redshift
-      password: Sh1fty_Gr33dy
+      password: <redshift_user_password>
       schema: public
       sslmode: disable
 
@@ -121,7 +121,7 @@ connections:
       host: my-redshift-cluster.cf4yecawlbgx.us-east-1.redshift.amazonaws.com
       port: 5439
       user: admin
-      password: R0ll_T1d3
+      password: <cluster master password>
       database: dev
       schema: pgbench_large
       sslmode: require
@@ -141,7 +141,9 @@ sling conns test pg_rs_xlarge
 ```
 
 ### Redshift (optional)
-TODO: Push the test data to Redshift instance and time similar test queries.
+Push the test data to Redshift instance and time similar test queries.
+1. Log into `ivory` as `ec2-user`.
+2. `cd ~/taffy/sling`
 
 ### SQL Server (optional)
 TODO: Cheat with RDS?
