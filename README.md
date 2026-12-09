@@ -74,6 +74,7 @@ cd taffy/ansible
 8. Load benchmark data and benchmark IvorySQL:
 ```
 sudo su - ivorysql
+cd ansible
 nohup ./datya &
 nohup ./testy &
 ```
