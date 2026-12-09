@@ -42,10 +42,11 @@ Now log into the new `tofu` EC2 instance via `ssh`:
 ```
 tf
 ```
-3. Clone this repo on the `tofu` system:
+3. Clone this repo on the `tofu` system and get ready:
 ```
 git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 cd taffy
+cp terraform.tfvars.template terraform.tfvars
 ```
 4. Terraform:
 ```
