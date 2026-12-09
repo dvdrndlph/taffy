@@ -75,7 +75,7 @@ variable "ivory_ami_name" {
 variable "ivory_ami_owner" {
   description = "Owner of the AMI — 'self', 'amazon', 'aws-marketplace', or an account ID"
   type        = string
-  default     = "self"
+  default     = "amazon"
 }
 
 variable "ivory_instance_type" {

@@ -34,7 +34,7 @@ resource "tls_private_key" "ivory" {
 }
 
 resource "aws_key_pair" "ivory" {
-  key_name   = "ivory-key-pair"
+  key_name   = "ivory"
   public_key = tls_private_key.ivory.public_key_openssh
 }
 
@@ -168,7 +168,7 @@ resource "aws_kms_alias" "redshift" {
 # Ivory EC2 — Security Group
 ###############################################################################
 resource "aws_security_group" "ivory_sg" {
-  name        = "ec2-security-group"
+  name        = "ivory-sg"
   description = "Security group for EC2 instance"
   vpc_id      = aws_vpc.main.id
 
@@ -198,7 +198,7 @@ resource "aws_security_group" "ivory_sg" {
   }
 
   tags = {
-    Name = "ec2-security-group"
+    Name = "ivory-sg"
   }
 }
 

@@ -9,10 +9,8 @@ git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 ## Workshop deployment
 <img width="831" height="602" alt="image" src="https://github.com/user-attachments/assets/3c5463bb-c219-4d46-b88b-d6d8dfb5bc0d" />
 
-
-
 ### IvorySQL (required)
-For workshop, open link provided by AWS in a browser. We must start by creating a new EC2 instance on which we can run OpenTofu (a Terraform fork):
+For a generic workshop, open link provided by AWS in a browser. We must start by creating a new EC2 instance on which we can run OpenTofu (a Terraform fork):
 
 1. Accept agreement.
 1. Open the IAM dashboard and click *Roles*.
@@ -55,7 +53,8 @@ tofu validate
 tofu plan
 tofu apply --auto-approve
 ```
-5. Set up ssh connection to `ivory`:
+5. FIXME: The rest of this procedure is broken now, as `tofu` is outside of OpenTofu's control, ironically enough, and finds
+itself in a different security group than `ivory`. So we can't get there from here. We want to Set up an `ssh` connection to `ivory`: 
 ```
 source ./antsy
 ```
