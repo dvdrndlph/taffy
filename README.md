@@ -42,7 +42,7 @@ tf
 ```
 3. Clone this repo on the `tofu` system and get ready:
 ```
-git clone https://github.com/dvdrndlph/taffy.git
+git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 cd taffy
 cp terraform.tfvars.template terraform.tfvars
 ```
@@ -66,7 +66,7 @@ ssh -i ~/Downloads/ivory.sql ec2-user@3.84.100.57
 ```
 6. Clone this repo on `ivory` and move into position:
 ```
-git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
+git clone https://github.com/dvdrndlph/taffy.git
 cd taffy/ansible
 ```
 7. Install and configure IvorySQL:
