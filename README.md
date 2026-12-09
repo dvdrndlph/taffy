@@ -60,10 +60,7 @@ Set up an `ssh` connection to `ivory` on your local sysem and connect to it:
 3. Note `ivory`'s public IP address: `tofu output -raw ivory_public_ip`. (You can also 
 look it up through the EC2 dashboard.)
 4. `chmod 400 ~/Downloads/ivory.pem`
-5. Assuming 3.84.100.57 is the `ivory_public_ip`, type the following:
-```
-ssh -i ~/Downloads/ivory.sql ec2-user@3.84.100.57
-```
+5. `ssh -i ~/Downloads/ivory.sql ec2-user@<ivory_public_ip>`
 6. Clone this repo on `ivory` and move into position:
 ```
 git clone https://github.com/dvdrndlph/taffy.git
