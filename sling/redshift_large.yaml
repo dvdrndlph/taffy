@@ -1,0 +1,13 @@
+source: pg_rs_large
+target: rs_large
+
+# default config options which apply to all streams
+defaults:
+  mode: full-refresh
+  object: {target_schema}.{stream_table}
+
+streams:
+  my_schema.*:
+
+env:
+  SLING_THREADS: 3

@@ -1,0 +1,655 @@
+Configure Redshift using Terraform
+
+What is the utility of locking my state.
+State locking prevents two people (or two CI/CD pipeline runs) from running tofu apply or tofu destroy at the same time against the same infrastructure. Without it, concurrent runs can corrupt your state file, leading to:
+
+Duplicate resources — both runs think a resource does not exist and both create it
+Deleted resources — one run reads stale state and destroys something the other just created
+Corrupted state file — two simultaneous writes to the same file produce an unreadable or inconsistent state
+How it works in practice
+
+When a run starts, it writes a lock entry to DynamoDB. Any other run that starts while the lock is held gets this error and exits cleanly:
+
+Error: Error acquiring the state lock
+
+When the run finishes (or is forcibly unlocked), the lock is released and the next run can proceed.
+
+The standard AWS backend setup
+
+terraform {
+  backend "s3" {
+    bucket         = "my-tofu-state-381492065909"
+    key            = "redshift-crdw/terraform.tfstate"
+    region         = "us-east-1"
+    dynamodb_table = "tofu-state-lock"
+    encrypt        = true
+  }
+}
+
+The DynamoDB table just needs a single partition key named LockID of type String.
+
+Is it necessary right now?
+
+If you are the only person running this config and have no CI/CD pipeline, it is low risk to skip it for now. But it is worth setting up before:
+
+A second person joins the project
+You add a CI/CD pipeline (e.g. GitHub Actions running tofu apply on merge)
+This config manages production infrastructure
+
+
+The EBS volumes associated with ivory are not getting destroyed.
+Looking at your volumes console, I can see the issue clearly. You have 6 orphaned 8000 GiB volumes in us-east-1c that are all in Available state (unattached), left over from the ivory instance cycles:
+
+Volume ID	Name	Size	State	Created
+vol-0e997f3bc03d5e30b	ebs_ivory	8000 GiB	Available	Dec 7
+vol-0f635aab7da0e33d4	—	8000 GiB	Available	Dec 8
+vol-01294f2a3e2dd6005	—	8000 GiB	Available	Dec 8
+vol-0d17002f0e70610f2	—	8000 GiB	Available	Dec 8
+vol-0926df24cb983b8bc	—	8000 GiB	Available	Dec 8
+vol-07db90c8d7328a5ac	—	8000 GiB	Available	Dec 8
+The root cause is that EBS volumes are not destroyed with their instance by default. Fix it in your Terraform config by setting delete_on_termination = true on the EBS block device:
+
+resource "aws_instance" "ivory" {
+  # ... existing config ...
+
+  root_block_device {
+    volume_size           = 8000
+    volume_type           = "gp3"
+    delete_on_termination = true
+  }
+}
+
+For any additional data volumes attached via aws_ebs_volume + aws_volume_attachment, make sure the volume resource itself is linked to the instance lifecycle:
+
+resource "aws_ebs_volume" "ivory" {
+  availability_zone = aws_instance.ivory.availability_zone
+  size              = 8000
+  type              = "gp3"
+}
+
+resource "aws_volume_attachment" "ivory" {
+  device_name  = "/dev/xvdf"
+  volume_id    = aws_ebs_volume.ivory.id
+  instance_id  = aws_instance.ivory.id
+  force_detach = true
+}
+
+Terraform will destroy the aws_ebs_volume resource when you run tofu destroy as long as it is declared as a resource (not created implicitly outside Terraform).
+
+For the 6 volumes currently orphaned, they are outside Terraform state so destroy will not touch them. You can either import them into state:
+
+tofu import aws_ebs_volume.ivory vol-0e997f3bc03d5e30b
+
+Run in CloudShell
+Or delete them manually via the AWS CLI:
+
+aws ec2 delete-volume --volume-id vol-0f635aab7da0e33d4
+aws ec2 delete-volume --volume-id vol-01294f2a3e2dd6005
+aws ec2 delete-volume --volume-id vol-0d17002f0e70610f2
+aws ec2 delete-volume --volume-id vol-0926df24cb983b8bc
+aws ec2 delete-volume --volume-id vol-07db90c8d7328a5ac
+aws ec2 delete-volume --volume-id vol-0e997f3bc03d5e30b
+
+Run in CloudShell
+These are costing you money while sitting idle — 6 × 8000 GiB gp3 volumes is a significant amount of storage to leave running unused.
+
+
+
+I just have ebs_block_device defined in the aws_instance.
+That explains it. When EBS volumes are defined inline via ebs_block_device inside aws_instance, Terraform does not automatically destroy them on tofu destroy — you need to explicitly set delete_on_termination:
+
+resource "aws_instance" "ivory" {
+  # ... existing config ...
+
+  ebs_block_device {
+    device_name           = "/dev/xvda"
+    volume_size           = 8
+    volume_type           = "gp3"
+    delete_on_termination = true
+  }
+}
+
+Looking at your console right now, you are down to just one volume — vol-077d9af34fd332d12, an 8 GiB gp3 attached to i-0dbf5b6eec1ae438a (tofu) — so the previous orphaned volumes have been cleaned up. That remaining volume is actively in use and healthy.
+
+Once you add delete_on_termination = true and run tofu apply, the next tofu destroy will cleanly remove the volume along with the instance.
+
+
+
+What do I need to do to add whole disk encryption to the ebs_block_device?
+Looking at your current volume vol-077d9af34fd332d12, it is confirmed Not encrypted. To enable encryption, update your ebs_block_device block with encrypted = true:
+
+resource "aws_instance" "ivory" {
+  # ... existing config ...
+
+  ebs_block_device {
+    device_name           = "/dev/xvda"
+    volume_size           = 8
+    volume_type           = "gp3"
+    delete_on_termination = true
+    encrypted             = true
+  }
+}
+
+By default this uses the AWS managed key (aws/ebs). If you want to use your own KMS key instead:
+
+ebs_block_device {
+  device_name           = "/dev/xvda"
+  volume_size           = 8
+  volume_type           = "gp3"
+  delete_on_termination = true
+  encrypted             = true
+  kms_key_id            = aws_kms_key.ebs.arn
+}
+
+With the corresponding KMS key resource:
+
+resource "aws_kms_key" "ebs" {
+  description             = "KMS key for EBS encryption"
+  deletion_window_in_days = 7
+  enable_key_rotation     = true
+}
+
+resource "aws_kms_alias" "ebs" {
+  name          = "alias/ivory-ebs"
+  target_key_id = aws_kms_key.ebs.key_id
+}
+
+Important — encryption cannot be changed on an existing volume in place. Since you already have delete_on_termination = true, the cleanest path is:
+
+Add encrypted = true to your config
+Run tofu apply — this will replace the instance and volume (destroy + recreate)
+The new volume will come up encrypted
+
+
+How do I access the AWS managed key (aws/ebs) or will I never need this as the decryption is applied when the system boots.
+You will never need to directly access or manage the aws/ebs key yourself. Encryption and decryption are handled entirely transparently by AWS at the hardware level — there is nothing to configure at boot time and no key material you ever touch.
+
+Here is what happens under the hood:
+
+Write — when data is written to the EBS volume, it is encrypted automatically before it hits the disk
+Read — when data is read, it is decrypted automatically before it reaches your instance
+Boot — the root volume is decrypted transparently as part of the normal boot process, no passphrase or key interaction required
+The only time you would care about the key is:
+
+Cross-account volume sharing — the aws/ebs managed key cannot be shared across accounts. If you ever need to share a snapshot with another AWS account, you would need a customer managed KMS key (CMK) instead
+Cross-region copying — snapshots encrypted with aws/ebs cannot be copied to another region without re-encrypting with a CMK in the destination region
+Audit/compliance requirements — some compliance frameworks require proof of key rotation and access logging, which only a CMK with CloudTrail provides. The aws/ebs key rotates automatically every year but you cannot audit who used it
+For your current setup — a single instance in us-east-1 with no cross-account or cross-region requirements — encrypted = true with the default aws/ebs key is perfectly sufficient and the simplest option.
+
+
+
+Error: Output "ivory_private_key" not found
+This error means you have an output block in your config referencing ivory_private_key but the resource it points to no longer exists in state. This is likely left over from a previous apply cycle. Check your outputs.tf for something like:
+
+output "ivory_private_key" {
+  value     = tls_private_key.ivory.private_key_pem
+  sensitive = true
+}
+
+The fix depends on whether you still need the key:
+
+Option 1 — Remove the output (if you already saved the key)
+
+Simply delete the output block from outputs.tf and re-run:
+
+tofu apply
+
+Run in CloudShell
+Option 2 — Recreate the key resource (if you need it regenerated)
+
+Make sure the tls_private_key resource is still in your config:
+
+resource "tls_private_key" "ivory" {
+  algorithm = "RSA"
+  rsa_bits  = 4096
+}
+
+resource "aws_key_pair" "ivory" {
+  key_name   = "ivory-key-pair"
+  public_key = tls_private_key.ivory.public_key_openssh
+}
+
+output "ivory_private_key" {
+  value     = tls_private_key.ivory.private_key_pem
+  sensitive = true
+}
+
+Then run tofu apply to regenerate it.
+
+Also worth noting — looking at your console there are a few other stale resource errors from previous destroy cycles:
+
+Volume vol-08bf9b6519b9d2be3 and vol-0e997f3bc03d5e30b no longer exist
+Security group sg-026a59f46d1ea80c1 no longer exists
+These are already gone from AWS but may still be referenced in your state. If tofu apply complains about them, clean them up with:
+
+tofu state rm aws_ebs_volume.ivory
+tofu state rm aws_security_group.ivory
+
+Run in CloudShell
+
+
+ivory_public_key is not output either
+Add both outputs to your outputs.tf:
+
+output "ivory_private_key" {
+  value     = tls_private_key.ivory.private_key_pem
+  sensitive = true
+}
+
+output "ivory_public_key" {
+  value     = tls_private_key.ivory.public_key_openssh
+  sensitive = false
+}
+
+Then run tofu apply to register them.
+
+To retrieve them after apply:
+
+# Private key (saved to file for SSH use)
+tofu output -raw ivory_private_key > ivory.pem
+chmod 400 ivory.pem
+
+# Public key (just print it)
+tofu output ivory_public_key
+
+Run in CloudShell
+
+
+I can't ssh to ivory from tofu.
+This is a network/key configuration issue. Let's work through the most likely causes:
+
+1. Check you are using the correct key file
+
+ssh -i ivory.pem ec2-user@<ivory-public-ip>
+
+Run in CloudShell
+Make sure:
+
+The key file is ivory.pem (regenerated in the last apply cycle)
+Permissions are correct: chmod 400 ivory.pem
+You are using the right username — ec2-user for Amazon Linux, ubuntu for Ubuntu
+2. Check the security group allows SSH
+
+Your security group sg-026a59f46d1ea80c1 no longer exists per the console errors. This means ivory may have been recreated with a new security group that is missing the SSH inbound rule. Verify your config has:
+
+resource "aws_security_group" "ivory" {
+  name   = "ivory-sg"
+  vpc_id = aws_vpc.main.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["<your-ip>/32"]  # or "0.0.0.0/0" for testing
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+3. Check ivory has a public IP
+
+tofu output ivory_public_ip
+
+Run in CloudShell
+If it has no public IP, you need either:
+
+associate_public_ip_address = true on the instance
+Or an Elastic IP attached
+4. Verify the instance is in a public subnet
+
+The subnet needs:
+
+An Internet Gateway attached to the VPC
+A route table entry: 0.0.0.0/0 → igw-xxxxxxxx
+5. Test connectivity directly
+
+# Check if port 22 is reachable at all
+nc -zv <ivory-public-ip> 22
+
+# SSH with verbose output to see exactly where it fails
+ssh -vvv -i ivory.pem ec2-user@<ivory-public-ip>
+
+Run in CloudShell
+The verbose output will tell you whether it is a network issue (connection refused/timeout) or a key authentication issue.
+
+What does the ssh -vvv output show? That will pinpoint exactly where it is failing.
+
+
+
+Can you get rid of the magic values?
+You are referring to hardcoded magic values in your Terraform config. Replace them with variables. Here is the pattern:
+
+Define variables in variables.tf
+
+variable "aws_region" {
+  description = "AWS region to deploy resources"
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "instance_type" {
+  description = "EC2 instance type for ivory"
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "ebs_volume_size" {
+  description = "EBS volume size in GiB"
+  type        = number
+  default     = 8
+}
+
+variable "redshift_cluster_identifier" {
+  description = "Redshift cluster identifier"
+  type        = string
+  default     = "my-redshift-cluster"
+}
+
+variable "redshift_node_type" {
+  description = "Redshift node type"
+  type        = string
+  default     = "dc2.large"
+}
+
+variable "redshift_master_username" {
+  description = "Redshift master username"
+  type        = string
+  default     = "admin"
+}
+
+variable "redshift_master_password" {
+  description = "Redshift master password"
+  type        = string
+  sensitive   = true
+}
+
+variable "allowed_ssh_cidr" {
+  description = "CIDR block allowed to SSH to ivory"
+  type        = string
+  default     = "0.0.0.0/0"
+}
+
+variable "environment" {
+  description = "Environment name"
+  type        = string
+  default     = "dev"
+}
+
+Set values in terraform.tfvars
+
+aws_region                  = "us-east-1"
+instance_type               = "t3.micro"
+ebs_volume_size             = 8
+redshift_cluster_identifier = "my-redshift-cluster"
+redshift_node_type          = "dc2.large"
+redshift_master_username    = "admin"
+redshift_master_password    = "your-password-here"
+allowed_ssh_cidr            = "203.0.113.0/32"
+environment                 = "dev"
+
+Add terraform.tfvars to .gitignore to keep secrets out of version control:
+
+echo "terraform.tfvars" >> .gitignore
+
+Run in CloudShell
+Reference variables in your resources
+
+provider "aws" {
+  region = var.aws_region
+}
+
+resource "aws_instance" "ivory" {
+  instance_type = var.instance_type
+
+  ebs_block_device {
+    volume_size           = var.ebs_volume_size
+    delete_on_termination = true
+    encrypted             = true
+  }
+}
+
+resource "aws_redshift_cluster" "main" {
+  cluster_identifier  = var.redshift_cluster_identifier
+  node_type           = var.redshift_node_type
+  master_username     = var.redshift_master_username
+  master_password     = var.redshift_master_password
+}
+
+resource "aws_security_group" "ivory" {
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = [var.allowed_ssh_cidr]
+  }
+}
+
+For the Redshift password specifically, consider using AWS Secrets Manager instead of a tfvars value:
+
+resource "aws_secretsmanager_secret" "redshift_password" {
+  name = "redshift-master-password"
+}
+
+resource "aws_redshift_cluster" "main" {
+  master_password = data.aws_secretsmanager_secret_version.redshift_password.secret_string
+}
+
+This keeps the password out of state and tfvars entirely.
+
+
+
+No, I meant in the ivory-sg stanza you just suggested.
+You are right, sorry. The SSH ingress rule had a hardcoded port number. Here it is cleaned up:
+
+variable "ssh_port" {
+  description = "SSH port"
+  type        = number
+  default     = 22
+}
+
+resource "aws_security_group" "ivory" {
+  name   = "ivory-sg"
+  vpc_id = aws_vpc.main.id
+
+  ingress {
+    from_port   = var.ssh_port
+    to_port     = var.ssh_port
+    protocol    = "tcp"
+    cidr_blocks = [var.allowed_ssh_cidr]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+And in terraform.tfvars:
+
+ssh_port         = 22
+allowed_ssh_cidr = "203.0.113.0/32"
+
+The egress 0, 0, -1, and 0.0.0.0/0 are intentionally standard — they mean "allow all outbound traffic" and are not really magic values in the same sense, but if you want to be explicit you could define a variable for the egress CIDR too.
+
+
+
+How can I add a pre-existing EC2 instance (e.g., tofu) to a new aws_security_group?
+You cannot add an existing EC2 instance to a security group directly in Terraform without referencing the instance resource. Here are your two options:
+
+Option 1 — Instance is managed by Terraform
+
+If tofu is declared as an aws_instance resource, add the security group directly to it:
+
+resource "aws_instance" "tofu" {
+  # ... existing config ...
+  vpc_security_group_ids = [
+    aws_security_group.ivory.id,
+    aws_security_group.new_sg.id
+  ]
+}
+
+Option 2 — Instance exists outside Terraform (imported)
+
+If the instance was created outside Terraform, import it first:
+
+tofu import aws_instance.tofu i-0dbf5b6eec1ae438a
+
+Run in CloudShell
+Then reference it as above.
+
+For your specific case — since tofu is the instance running your OpenTofu operations, you likely want to define its security groups in the same config:
+
+resource "aws_security_group" "tofu" {
+  name   = "tofu-sg"
+  vpc_id = aws_vpc.main.id
+
+  ingress {
+    from_port   = var.ssh_port
+    to_port     = var.ssh_port
+    protocol    = "tcp"
+    cidr_blocks = [var.allowed_ssh_cidr]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_instance" "tofu" {
+  # ... existing config ...
+  vpc_security_group_ids = [aws_security_group.tofu.id]
+}
+
+This way tofu apply manages both the security group and its attachment to the instance together, and tofu destroy cleans them both up in the right order.
+
+
+
+How do I add ivory to the default security group?
+Looking at your Redshift cluster my-redshift-cluster, I can see it was just created. To add the ivory EC2 instance to the Redshift default security group so it can connect, you need to reference the cluster's VPC security group in your Terraform config:
+
+First, look up the security group currently attached to the Redshift cluster:
+
+aws redshift describe-clusters --cluster-identifier my-redshift-cluster \
+  --query 'Clusters[0].VpcSecurityGroups'
+
+Run in CloudShell
+Then in your Terraform config, add that security group ID to the ivory instance:
+
+resource "aws_instance" "ivory" {
+  # ... existing config ...
+  vpc_security_group_ids = [
+    aws_security_group.ivory.id,
+    data.aws_security_group.redshift_default.id
+  ]
+}
+
+data "aws_security_group" "redshift_default" {
+  filter {
+    name   = "group-name"
+    values = ["default"]
+  }
+  filter {
+    name   = "vpc-id"
+    values = [aws_vpc.main.id]
+  }
+}
+
+However, the more correct approach for Redshift connectivity is to add an ingress rule to the Redshift security group allowing traffic from ivory, rather than adding ivory to the Redshift security group:
+
+resource "aws_security_group_rule" "ivory_to_redshift" {
+  type                     = "ingress"
+  from_port                = 5439
+  to_port                  = 5439
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.ivory.id
+  security_group_id        = data.aws_security_group.redshift_default.id
+}
+
+This allows ivory to reach Redshift on port 5439 without broadly adding it to the default security group. To avoid the magic value:
+
+variable "redshift_port" {
+  description = "Redshift cluster port"
+  type        = number
+  default     = 5439
+}
+
+Then reference var.redshift_port in the rule.
+
+
+
+How do I retrieve the id of the default security group?
+Use a data source to look it up by name and VPC:
+
+data "aws_security_group" "default" {
+  name   = "default"
+  vpc_id = aws_vpc.main.id
+}
+
+Then reference it anywhere as data.aws_security_group.default.id.
+
+If you are not managing the VPC in Terraform, look up the VPC too:
+
+data "aws_vpc" "main" {
+  default = true
+}
+
+data "aws_security_group" "default" {
+  name   = "default"
+  vpc_id = data.aws_vpc.main.id
+}
+
+Then the security group rule becomes:
+
+resource "aws_security_group_rule" "ivory_to_redshift" {
+  type                     = "ingress"
+  from_port                = var.redshift_port
+  to_port                  = var.redshift_port
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.ivory.id
+  security_group_id        = data.aws_security_group.default.id
+}
+
+
+
+how do i add an inbound rule to the default security group
+You are currently viewing the default security group sg-08cf42474bbb22cf5 in the console. To add an inbound rule:
+
+Click Edit inbound rules on the Inbound rules tab
+Click Add rule
+Set the rule values — for example to allow SSH from ivory:
+Type: SSH
+Protocol: TCP
+Port range: 22
+Source: Custom → select aws_security_group.ivory or paste its security group ID
+Click Save rules
+Or in Terraform, which keeps it consistent with your existing config:
+
+resource "aws_security_group_rule" "ivory_to_redshift" {
+  type                     = "ingress"
+  from_port                = var.redshift_port
+  to_port                  = var.redshift_port
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.ivory.id
+  security_group_id        = data.aws_security_group.default.id
+}
+
+The Terraform approach is preferable since it keeps your security group rules version controlled and reproducible alongside the rest of your infrastructure.
+
+
+
+
+Describe what you want to do with AWS
+
+
+AWS assistant uses generative AI. You might need to verify responses. See the AWS Responsible AI Policy  and additional information. Help us improve AWS assistant by providing feedback.
+
