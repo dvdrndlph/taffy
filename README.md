@@ -34,7 +34,7 @@ For a generic workshop, open link provided by AWS in a browser. We must start by
 export TOFU_IP=35.173.223.92
 alias tf="ssh -i ~/Downloads/tofu.pem ec2-user@${TOFU_IP}"
 ```
-Now log into the new `tofu` EC2 instance via `ssh`:
+Now log into the new `tofu` EC2 instance via `ssh` to Terraform:
 1. Open a new shell.
 2. Log into the `tofu` EC2 instance:
 ```
@@ -53,25 +53,30 @@ tofu validate
 tofu plan
 tofu apply --auto-approve
 ```
-5. FIXME: The rest of this procedure is broken now, as `tofu` is outside of OpenTofu's control, ironically enough, and finds
-itself in a different security group than `ivory`. So we can't get there from here. We want to Set up an `ssh` connection to `ivory`: 
+
+Set up an `ssh` connection to `ivory` on your local sysem and connect to it: 
+1. Display the `ivory` system's private key: `tofu output -raw ivory_private_key`
+2. Copy the private key contents to `~/Downloads/ivory.pem`.
+3. Note `ivory`'s public IP address: `tofu output -raw ivory_public_ip`. (You can also 
+look it up through the EC2 dashboard.)
+4. `chmod 400 ~/Downloads/ivory.pem`
+5. Assuming 3.84.100.57 is the `ivory_public_ip`, type the following:
 ```
-source ./antsy
+ssh -i ~/Downloads/ivory.sql ec2-user@3.84.100.57
 ```
-6. The public IP address for `ivory` is spewed out and saved in the `IVORY_HOST` environment variable. You can also 
-look it up through the EC2 dashboard. At this point, we don't have ansible figured out. The script above copied some
-scripts to `~/ansible` on the `ivory` system. Go there:
+6. Clone this repo on `ivory` and move into position:
 ```
-ssh $IVORY_HOST
+git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
+cd taffy/ansible
 ```
-7. Running on `ivory`, configure IvorySQL:
+7. Install and configure IvorySQL:
 ```
-cd ansible
 ./instally
 ./configgy
 ```
-8. Execute the following as the `ivorysql` user:
+8. Load benchmark data and benchmark IvorySQL:
 ```
+sudo su - ivorysql
 nohup ./datya &
 nohup ./testy &
 ```
