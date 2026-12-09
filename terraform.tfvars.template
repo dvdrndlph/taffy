@@ -1,3 +1,7 @@
+# Project
+environment  = "dev"
+project_name = "crdw"
+
 # Networking
 aws_region                     = "us-east-1"
 vpc_cidr                       = "10.0.0.0/16"
@@ -9,8 +13,8 @@ redshift_secondary_subnet_cidr = "10.0.3.0/24"
 redshift_secondary_subnet_az   = "us-east-1b"
 
 # Ivory EC2
-ivory_ami_name      = "my-ami-name-*"   # replace with your AMI name or pattern
-ivory_ami_owner     = "self"            # or "amazon", "aws-marketplace", or account ID
+ivory_ami_name      = "al2023-ami-2023.*-x86_64"
+ivory_ami_owner     = "amazon" 
 ivory_instance_type = "r8i.32xlarge"
 
 # Ivory EC2 — Data Volume

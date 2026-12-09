@@ -39,7 +39,8 @@ provider "registry.opentofu.org/hashicorp/aws" {
 }
 
 provider "registry.opentofu.org/hashicorp/tls" {
-  version = "4.4.2"
+  version     = "4.4.2"
+  constraints = "~> 4.0"
   hashes = [
     "h1:/0R7Uyu41ciLBEjQbur6JfcshYskonUbv1CKZil39zE=",
     "h1:58EKvuJXRumlEHY3XvlOe2CL+GArtDRwh8vC/fGhGzo=",

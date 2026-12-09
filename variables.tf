@@ -1,3 +1,21 @@
+# Project
+variable "project_name" {
+  description = "What are we doing here?"
+  type        = string
+  default     = "crdw"
+}
+
+variable "environment" {
+  description = "Where we are in the march from dev through staging to test"
+  type        = string
+  default     = "dev"
+
+  validation {
+    condition     = contains(["dev", "staging", "prod"], var.environment)
+    error_message = "Environment must be dev, staging, or prod."
+  }
+}
+
 # Networking
 variable "aws_region" {
   description = "AWS region to deploy resources into"
@@ -51,6 +69,7 @@ variable "redshift_secondary_subnet_az" {
 variable "ivory_ami_name" {
   description = "Name filter used to look up the AMI for the ivory EC2 instance (supports wildcards)"
   type        = string
+  default     = "al2023-ami-2023.*-x86_64"
 }
 
 variable "ivory_ami_owner" {

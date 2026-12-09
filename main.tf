@@ -26,10 +26,16 @@ data "aws_ami" "ivory" {
 
 
 ###############################################################################
-# Key Pair — looked up from existing key pair in AWS
+# Key Pair — Have AWS generate this and then use it for ivory.
 ###############################################################################
-data "aws_key_pair" "ivory" {
-  key_name = "ivory-key-pair"
+resource "tls_private_key" "ivory" {
+  algorithm = "RSA"
+  rsa_bits  = 4096
+}
+
+resource "aws_key_pair" "ivory" {
+  key_name   = "ivory-key-pair"
+  public_key = tls_private_key.ivory.public_key_openssh
 }
 
 
@@ -204,7 +210,7 @@ resource "aws_instance" "ivory" {
   ami           = data.aws_ami.ivory.id
   instance_type = var.ivory_instance_type
   subnet_id     = aws_subnet.ivory.id
-  key_name      = data.aws_key_pair.ivory.key_name
+  key_name      = aws_key_pair.ivory.key_name
 
   vpc_security_group_ids = [aws_security_group.ivory_sg.id]
 
@@ -215,7 +221,7 @@ resource "aws_instance" "ivory" {
     iops                  = 3000
     throughput            = 125
     delete_on_termination = true
-    encrypted             = false
+    encrypted             = true
   }
 
   # Data volume: gp3
@@ -225,8 +231,8 @@ resource "aws_instance" "ivory" {
     volume_size           = var.ivory_data_volume_size
     iops                  = var.ivory_data_volume_iops
     throughput            = var.ivory_data_volume_throughput
-    delete_on_termination = false
-    encrypted             = false
+    delete_on_termination = true
+    encrypted             = true
   }
 
   tags = {
@@ -285,7 +291,7 @@ resource "aws_redshift_subnet_group" "main" {
 ###############################################################################
 resource "aws_s3_bucket" "redshift_logs" {
   bucket        = "redshift-crdw-audit-logs-${data.aws_caller_identity.current.account_id}"
-  force_destroy = false
+  force_destroy = true
 
   tags = {
     Name = "redshift-crdw-audit-logs"
@@ -337,17 +343,50 @@ resource "aws_redshift_cluster" "main" {
   automated_snapshot_retention_period = 7
   preferred_maintenance_window        = "sun:05:00-sun:05:30"
 
+  skip_final_snapshot = var.environment == "prod" ? false : true
+
   tags = {
-    Environment = "production"
+    Environment = var.environment
   }
 }
 
 ###############################################################################
 # Redshift — Audit Logging
 ###############################################################################
+resource "aws_s3_bucket_policy" "redshift_logs" {
+  bucket = aws_s3_bucket.redshift_logs.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "RedshiftAuditLogging"
+        Effect = "Allow"
+        Principal = {
+          Service = "redshift.amazonaws.com"
+        }
+        Action = [
+          "s3:PutObject",
+          "s3:GetBucketAcl"
+        ]
+        Resource = [
+          aws_s3_bucket.redshift_logs.arn,
+          "${aws_s3_bucket.redshift_logs.arn}/*"
+        ]
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+        }
+      }
+    ]
+  })
+}
+
 resource "aws_redshift_logging" "main" {
   cluster_identifier = aws_redshift_cluster.main.cluster_identifier
   bucket_name        = aws_s3_bucket.redshift_logs.bucket
   s3_key_prefix      = "redshift-logs/"
+  depends_on = [aws_s3_bucket_policy.redshift_logs]
 }
 
