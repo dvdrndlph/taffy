@@ -79,6 +79,66 @@ nohup ./datya &
 nohup ./testy &
 ```
 Use `nohup` to ensure the jobs run to completion. Idle shells get killed in a hurry. `datya` generates test data and `testy` runs test cases, deploying output to `/tmp` in a timestamp directory.
+9. Add read-only users to IvorySQL by running `psql`:
+```
+create user redshift with password 'Sh1fty_Gr33dy';
+\c pgbench_large
+grant select on all tables in schema public;
+\c pgbench_xlarge
+grant select on all tables in schema public;
+```
+
+### sling configuration
+1. Log into `ivory` as `ec2-user' and type `sling -h`. This will produce a `~/.sling/env.yaml` file.
+2. Edit `~/.sling/env.yaml` to look like this:
+```
+# Environment Credentials for Sling CLI
+# See https://docs.slingdata.io/sling-cli/environment
+
+# Holds all connection credentials for Extraction and Loading
+connections:
+    pg_rs_large:
+      type: postgres
+      host: localhost
+      port: 5432
+      database: pgbench_large
+      user: redshift
+      password: Sh1fty_Gr33dy
+      schema: public
+      sslmode: disable
+    pg_rs_xlarge:
+      type: postgres
+      host: localhost
+      port: 5432
+      database: pgbench_xlarge
+      user: redshift
+      password: Sh1fty_Gr33dy
+      schema: public
+      sslmode: disable
+
+    rs_large:
+      type: redshift
+      host: my-redshift-cluster.cf4yecawlbgx.us-east-1.redshift.amazonaws.com
+      port: 5439
+      user: admin
+      password: R0ll_T1d3
+      database: dev
+      schema: pgbench_large
+      sslmode: require
+
+# Global variables for specific settings, available to all connections at runtime
+variables:
+    SLING_ASSIST:
+        agent: opencode
+        default_install_scope: user
+        hint_in_errors: true
+```
+3. Confirm your connections work:
+```
+sling conns test rs_large
+sling conns test pg_rs_large
+sling conns test pg_rs_xlarge
+```
 
 ### Redshift (optional)
 TODO: Push the test data to Redshift instance and time similar test queries.
