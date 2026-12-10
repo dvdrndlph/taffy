@@ -40,7 +40,7 @@ if ! sudo cat ~ivorysql/.bashrc | grep 'set -o vi'; then
     sudo bash -c "echo -e 'set -o vi' >> ~ivorysql/.bashrc"
 fi
 
-sudo cp -fr ~/ansible ~ivorysql
+sudo cp -fr ~/taffy/ansible ~ivorysql
 sudo chown -R ivorysql:ivorysql ~ivorysql/ansible
 
 sudo mkdir -p $PGDATA
