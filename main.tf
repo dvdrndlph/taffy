@@ -414,10 +414,7 @@ resource "aws_instance" "mssql" {
   instance_type          = var.instance_type  # r8i.32xlarge
   key_name               = aws_key_pair.ivory.key_name
   subnet_id              = aws_instance.ivory.subnet_id
-  vpc_security_group_ids = [
-    aws_security_group.ivory.id,
-    data.aws_security_group.default.id
-  ]
+  vpc_security_group_ids = [aws_security_group.ivory.id]
   iam_instance_profile   = aws_iam_instance_profile.prime_s3.name
 
   user_data = file("install_sqlserver")

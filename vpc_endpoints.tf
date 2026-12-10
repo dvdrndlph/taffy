@@ -3,8 +3,12 @@ data "aws_vpc_endpoint_service" "s3" {
   service_type = "Gateway"
 }
 
+data "aws_security_group" "ivory" {
+  id = var.ivory_security_group_id
+}
+
 resource "aws_vpc_endpoint" "s3" {
-  vpc_id       = var.vpc_id
+  vpc_id       = data.aws_security_group.ivory.vpc_id
   service_name = data.aws_vpc_endpoint_service.s3.service_name
 
   policy = jsonencode({
@@ -24,7 +28,7 @@ resource "aws_vpc_endpoint" "s3" {
       ]
       Condition = {
         StringEquals = {
-          "aws:SourceVpc" = var.vpc_id
+          "aws:SourceVpc" = data.aws_security_group.ivory.vpc_id
         }
       }
     }]
@@ -33,7 +37,7 @@ resource "aws_vpc_endpoint" "s3" {
   tags = {
     Name        = "s3-vpc-endpoint"
     Environment = var.environment
-    Project     = var.project
+    Project     = var.project_name
     ManagedBy   = "opentofu"
   }
 }

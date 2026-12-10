@@ -78,7 +78,7 @@ resource "aws_s3_bucket" "redshift" {
   tags = {
     Name        = "crdw-redshift"
     Environment = var.environment
-    Project     = var.project
+    Project     = var.project_name
     ManagedBy   = "opentofu"
   }
 }
