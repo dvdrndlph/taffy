@@ -344,6 +344,7 @@ resource "aws_redshift_cluster" "main" {
   preferred_maintenance_window        = "sun:05:00-sun:05:30"
 
   skip_final_snapshot = var.environment == "prod" ? false : true
+  iam_roles = [aws_iam_role.redshift_s3.arn]
 
   tags = {
     Environment = var.environment
@@ -388,5 +389,51 @@ resource "aws_redshift_logging" "main" {
   bucket_name        = aws_s3_bucket.redshift_logs.bucket
   s3_key_prefix      = "redshift-logs/"
   depends_on = [aws_s3_bucket_policy.redshift_logs]
+}
+
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"]  # Canonical
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+}
+
+###############################################################################
+# SQL Server — Instance
+###############################################################################
+resource "aws_instance" "mssql" {
+  ami                    = data.aws_ami.ubuntu.id
+  instance_type          = var.instance_type  # r8i.32xlarge
+  key_name               = aws_key_pair.ivory.key_name
+  subnet_id              = aws_instance.ivory.subnet_id
+  vpc_security_group_ids = [
+    aws_security_group.ivory.id,
+    data.aws_security_group.default.id
+  ]
+  iam_instance_profile   = aws_iam_instance_profile.prime_s3.name
+
+  user_data = file("install_sqlserver")
+
+  ebs_block_device {
+    device_name           = "/dev/sda1"
+    volume_size           = var.ebs_volume_size
+    encrypted             = true
+    delete_on_termination = true
+  }
+
+  tags = {
+    Name        = "mssql"
+    Environment = var.environment
+    Project     = "crdw"
+    ManagedBy   = "opentofu"
+  }
 }
 

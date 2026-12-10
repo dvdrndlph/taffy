@@ -3,6 +3,14 @@ output "ivory_ami_id" {
   value       = data.aws_ami.ivory.id
 }
 
+output "prime_s3_bucket" {
+  value = aws_s3_bucket.prime.bucket
+}
+
+output "prime_s3_role_arn" {
+  value = aws_iam_role.prime_s3.arn
+}
+
 output "vpc_id" {
   description = "VPC ID"
   value       = aws_vpc.main.id

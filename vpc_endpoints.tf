@@ -1,0 +1,40 @@
+data "aws_vpc_endpoint_service" "s3" {
+  service      = "s3"
+  service_type = "Gateway"
+}
+
+resource "aws_vpc_endpoint" "s3" {
+  vpc_id       = var.vpc_id
+  service_name = data.aws_vpc_endpoint_service.s3.service_name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = "*"
+      Action    = [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:ListBucket"
+      ]
+      Resource = [
+        aws_s3_bucket.prime.arn,
+        "${aws_s3_bucket.prime.arn}/*"
+      ]
+      Condition = {
+        StringEquals = {
+          "aws:SourceVpc" = var.vpc_id
+        }
+      }
+    }]
+  })
+
+  tags = {
+    Name        = "s3-vpc-endpoint"
+    Environment = var.environment
+    Project     = var.project
+    ManagedBy   = "opentofu"
+  }
+}
+

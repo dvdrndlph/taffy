@@ -1,0 +1,13 @@
+#!/bin/bash
+curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor \
+  -o /usr/share/keyrings/microsoft-prod.gpg
+curl -fsSL https://packages.microsoft.com/config/ubuntu/22.04/mssql-server-2022.list \
+  | tee /etc/apt/sources.list.d/mssql-server.list
+apt-get update
+apt-get install -y mssql-server
+MSSQL_SA_PASSWORD="${sql_server_sa_password}" \
+  MSSQL_PID="developer" \
+  /opt/mssql/bin/mssql-conf -n setup accept-eula
+systemctl enable mssql-server
+systemctl start mssql-server
+

@@ -4,10 +4,17 @@ target: rs_large
 # default config options which apply to all streams
 defaults:
   mode: full-refresh
-  object: {target_schema}.{stream_table}
+  object: '{target_schema}.{stream_table}'
 
 streams:
-  my_schema.*:
+  pgbench_accounts:
+    primary_key: aid
+  pgbench_branches:
+    primary_key: bid
+  pgbench_history:
+    primary_key: aid,bid,tid
+  pgbench_tellers:
+    primary_key: tid
 
 env:
   SLING_THREADS: 3
