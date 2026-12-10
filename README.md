@@ -1,15 +1,14 @@
 # taffy
 Provision CRDW on AWS, leveraging OpenTofu and Ansible.
 
-Clone like so:
+For development, clone like so on your local computer:
 ```
 git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 ```
+It is annoying, but I don't want my personal GitHub tokens sitting on these workshop systems. 
 
 ## Workshop deployment
 <img width="831" height="602" alt="image" src="https://github.com/user-attachments/assets/3c5463bb-c219-4d46-b88b-d6d8dfb5bc0d" />
-
-
 
 ### IvorySQL (required)
 For a generic workshop, open the link provided by AWS in a browser.
@@ -18,12 +17,13 @@ For a generic workshop, open the link provided by AWS in a browser.
 2. Open a CloudShell.
 3. Clone this repo system and get ready:
 ```
-git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
+sudo dnf install git -y
+git clone https://github.com/dvdrndlph/taffy.git
 cd taffy
 cp terraform.tfvars.template terraform.tfvars
-sudo dnf install git -y
 ./tofuify
 ```
+The contents of your home directory here will persist throughout the workshop, but the environment is subject to periodic purges. Have no fear. Just rerun `tofuify` and carry on.
 4. Terraform:
 ```
 tofu init
@@ -103,7 +103,7 @@ ssh-add -l
 ```
 
 ## Terraforming from an EC2 instance (defunct?)
-*This was the original drill when it didn't seem that CloudShell was usable for OpenTofu. Now it seems to work fine. I retain this procedure here as an alternative method for getting the ball rolling.*
+*This was the original drill when it didn't seem that CloudShell was usable for OpenTofu. I retain this procedure here as an alternative method for getting the ball rolling or if the unstable environment in CloudShell gets unbearable.*
 
 For a generic workshop, open link provided by AWS in a browser. We must start by creating a new EC2 instance on which we can run OpenTofu (a Terraform fork):
 
@@ -137,7 +137,7 @@ tf
 ```
 3. Clone this repo on the `tofu` system and get ready:
 ```
-git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
+git clone https://github.com/dvdrndlph/taffy.git
 cd taffy
 cp terraform.tfvars.template terraform.tfvars
 ```
