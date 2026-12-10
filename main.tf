@@ -345,7 +345,7 @@ resource "aws_redshift_cluster" "main" {
   preferred_maintenance_window        = "sun:05:00-sun:05:30"
 
   skip_final_snapshot = var.environment == "prod" ? false : true
-  iam_roles = [aws_iam_role.redshift_s3.arn]
+  iam_roles = [aws_iam_role.s3.arn]
 
   tags = {
     Environment = var.environment
@@ -416,7 +416,7 @@ resource "aws_instance" "mssql" {
   key_name               = aws_key_pair.ivory.key_name
   subnet_id              = aws_instance.ivory.subnet_id
   vpc_security_group_ids = [aws_security_group.ivory_sg.id]
-  iam_instance_profile   = aws_iam_instance_profile.prime_s3.name
+  iam_instance_profile   = aws_iam_instance_profile.s3.name
 
   user_data = file("install_sqlserver")
 
