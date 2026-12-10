@@ -1,11 +1,16 @@
 # taffy
-Provision CRDW on AWS, leveraging OpenTofu and Ansible.
+Provision a set of competing database technologies on AWS,  leveraging [OpenTofu](https://opentofu.org) (a fork of [Terraform](https://developer.hashicorp.com/terraform)), with currently unfilled aspirations of doing something useful with [Ansible](https://docs.ansible.com).
+
+We include the following:
+- [IvorySQL](https://ivorysql.org) (a PostgreSQL fork with an Oracle-compatibility mode) deployed to EC2
+- Microsoft SQL Server deployed to EC2
+- Amazon Redshift
 
 For development, clone like so on your local computer:
 ```
 git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 ```
-It is annoying, but I don't want my personal GitHub tokens sitting on these workshop systems. 
+It is annoying, but I recommend developing locally, pushing to GitHub, and then pulling from AWS. Having personal GitHub tokens sitting on these workshop systems should give one pause. 
 
 ## Workshop deployment
 <img width="831" height="602" alt="image" src="https://github.com/user-attachments/assets/3c5463bb-c219-4d46-b88b-d6d8dfb5bc0d" />
