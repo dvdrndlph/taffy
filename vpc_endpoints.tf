@@ -3,12 +3,8 @@ data "aws_vpc_endpoint_service" "s3" {
   service_type = "Gateway"
 }
 
-data "aws_security_group" "ivory" {
-  id = var.ivory_security_group_id
-}
-
 resource "aws_vpc_endpoint" "s3" {
-  vpc_id       = data.aws_security_group.ivory.vpc_id
+  vpc_id       = aws_security_group.ivory-sg.vpc_id
   service_name = data.aws_vpc_endpoint_service.s3.service_name
 
   policy = jsonencode({
