@@ -61,7 +61,7 @@ grant select on all tables in schema public to redshift;
 
 ### sling configuration
 1. Log into `ivory` as `ec2-user` and type `sling -h`. This will produce a `~/.sling/env.yaml` file.
-2. `cp ~/taffy/sling/env.yaml ~/.sling/env.yaml` and edit to taste.
+2. `cp ~/taffy/sling/env.yaml ~/.sling/env.yaml` and edit to taste. (Set the passwords per your `tofu` configuration.
 3. Confirm your connections work:
 ```
 sling conns test rs_large
@@ -70,12 +70,27 @@ sling conns test pg_rs_xlarge
 ```
 
 ### Redshift (optional)
-Push the test data to Redshift instance and time similar test queries.
+Push the test data to Redshift instance: 
 1. Log into `ivory` as `ec2-user`.
 2. `cd ~/taffy/sling`
+3. `sling run -r redshift_large.yaml`
+4. Etc.
+
+Time test queries:
+1. Talk to redshift somehow.
+2. Run a set of queries.
 
 ### SQL Server (optional)
-TODO: Cheat with RDS?
+Push the test data to Redshift instance: 
+1. Log into `ivory` as `ec2-user`.
+2. `cd ~/taffy/sling`
+3. `sling run -r ms_large.yaml`
+4. Etc.
+
+Time test queries:
+1. Log into `mssql` Ubuntu server EC2 instance.
+2. `cd ansible`
+3. `test_mssql`
 
 ## Troubleshooting
 On Mac, `ssh` can get wonky. Try this:
@@ -85,7 +100,9 @@ ssh-add ~/Downloads/tofu.pem
 ssh-add -l
 ```
 
-## Terraforming from an EC2 instance (defunct)
+## Terraforming from an EC2 instance (defunct?)
+*This was the original drill when it didn't seem that CloudShell was usable for OpenTofu. Now it seems to work fine. I retain this procedure here as an alternative method for getting the ball rolling.*
+
 For a generic workshop, open link provided by AWS in a browser. We must start by creating a new EC2 instance on which we can run OpenTofu (a Terraform fork):
 
 1. Accept agreement.
