@@ -421,7 +421,7 @@ resource "aws_instance" "mssql" {
 
   ebs_block_device {
     device_name           = "/dev/sda1"
-    volume_size           = var.ms_volume_size
+    volume_size           = var.ms_data_volume_size
     iops                  = var.ms_data_volume_iops
     throughput            = var.ms_data_volume_throughput
     encrypted             = true
