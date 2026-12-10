@@ -75,6 +75,8 @@ resource "aws_iam_role_policy" "prime_s3" {
     Statement = [{
       Effect = "Allow"
       Action = [
+        "kms:Decrypt",
+        "kms:GenerateDataKey"
         "s3:GetObject",
         "s3:PutObject",
         "s3:DeleteObject",
