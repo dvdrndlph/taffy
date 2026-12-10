@@ -66,7 +66,7 @@ data "aws_iam_policy_document" "prime_vpc_access" {
     condition {
       test     = "StringEquals"
       variable = "aws:SourceVpc"
-      values   = [var.vpc_id]
+      values   = [aws_vpc.main.id]
     }
   }
 }

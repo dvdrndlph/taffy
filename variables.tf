@@ -96,6 +96,18 @@ variable "ms_data_volume_size" {
   default     = 8000
 }
 
+variable "ms_data_volume_iops" {
+  description = "IOPS for the SQL Server EC2 data volume"
+  type        = number
+  default     = 4000
+}
+
+variable "ms_data_volume_throughput" {
+  description = "Throughput in MB/s for the SQL Server EC2 data volume (gp3 max: 1000)"
+  type        = number
+  default     = 1000
+}
+
 # Ivory EC2 — Data Volume
 variable "ivory_data_volume_size" {
   description = "Size of the ivory EC2 data volume in GB"
