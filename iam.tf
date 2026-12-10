@@ -1,5 +1,5 @@
-resource "aws_iam_role" "s3" {
-  name = "s3-role"
+resource "aws_iam_role" "db" {
+  name = "db-role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -23,7 +23,7 @@ resource "aws_iam_role" "s3" {
 
 resource "aws_iam_role_policy" "prime_s3" {
   name = "prime-s3-policy"
-  role = aws_iam_role.s3.id
+  role = aws_iam_role.db.id
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -47,7 +47,7 @@ resource "aws_iam_role_policy" "prime_s3" {
 
 resource "aws_iam_role_policy" "redshift_s3" {
   name = "redshift-s3-policy"
-  role = aws_iam_role.s3.id
+  role = aws_iam_role.db.id
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -77,9 +77,9 @@ resource "aws_iam_role_policy" "redshift_s3" {
 # This is counterintuitive, but all roles are scoped to who (or what services)
 # can adopt the rule. Associaated policies (there may be more than one)
 # control what the associated role is actually allowed to do with specific resources. 
-resource "aws_iam_instance_profile" "ivory" {
-  name = "ivory-profile"
-  role = aws_iam_role.s3.name
+resource "aws_iam_instance_profile" "db" {
+  name = "db-profile"
+  role = aws_iam_role.db.name
 
   tags = {
     Environment = var.environment
