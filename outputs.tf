@@ -7,8 +7,8 @@ output "prime_s3_bucket" {
   value = aws_s3_bucket.prime.bucket
 }
 
-output "s3_role_arn" {
-  value = aws_iam_role.s3.arn
+output "db_role_arn" {
+  value = aws_iam_role.db.arn
 }
 
 output "vpc_id" {
