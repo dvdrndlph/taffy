@@ -23,7 +23,7 @@ ivory_data_volume_iops       = 4000
 ivory_data_volume_throughput = 1000
 
 # SQL Server
-ms_instance_type             = "r8i.32xlarge"
+ms_instance_type          = "r8i.16xlarge"
 ms_data_volume_size       = 8000
 ms_data_volume_iops       = 4000
 ms_data_volume_throughput = 1000
@@ -33,5 +33,6 @@ redshift_cluster_identifier = "my-redshift-cluster"
 redshift_node_type          = "ra3.xlplus"
 redshift_number_of_nodes    = 2
 redshift_master_username    = "admin"
+redshift_password           = "<redshift_password>"
 redshift_kms_alias          = "alias/redshift-crdw"
 
