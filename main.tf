@@ -111,7 +111,7 @@ resource "aws_subnet" "redshift_secondary" {
 ###############################################################################
 
 # Public route table — routes internet traffic via IGW for ivory subnet
-resource "aws_route_table" "public" {
+resource "aws_route_table" "ivory" {
   vpc_id = aws_vpc.main.id
 
   route {
@@ -126,11 +126,11 @@ resource "aws_route_table" "public" {
 
 resource "aws_route_table_association" "ivory" {
   subnet_id      = aws_subnet.ivory.id
-  route_table_id = aws_route_table.public.id
+  route_table_id = aws_route_table.ivory.id
 }
 
 # Private route table — Redshift subnets have no internet route
-resource "aws_route_table" "private" {
+resource "aws_route_table" "redshift" {
   vpc_id = aws_vpc.main.id
 
   tags = {
@@ -140,7 +140,7 @@ resource "aws_route_table" "private" {
 
 resource "aws_route_table_association" "redshift_primary" {
   subnet_id      = aws_subnet.redshift_primary.id
-  route_table_id = aws_route_table.private.id
+  route_table_id = aws_route_table.redshift.id
 }
 
 resource "aws_route_table_association" "redshift_secondary" {
