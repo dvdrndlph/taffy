@@ -4,7 +4,7 @@ data "aws_vpc_endpoint_service" "s3" {
 }
 
 resource "aws_vpc_endpoint" "s3" {
-  vpc_id       = aws_security_group.ivory-sg.vpc_id
+  vpc_id       = aws_security_group.ivory_sg.vpc_id
   service_name = data.aws_vpc_endpoint_service.s3.service_name
 
   policy = jsonencode({
@@ -24,7 +24,7 @@ resource "aws_vpc_endpoint" "s3" {
       ]
       Condition = {
         StringEquals = {
-          "aws:SourceVpc" = data.aws_security_group.ivory.vpc_id
+          "aws:SourceVpc" = aws_security_group.ivory_sg.vpc_id
         }
       }
     }]

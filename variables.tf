@@ -84,6 +84,18 @@ variable "ivory_instance_type" {
   default     = "r8i.32xlarge"
 }
 
+variable "ms_instance_type" {
+  description = "Instance type for the SQL Server EC2 instance"
+  type        = string
+  default     = "r8i.32xlarge"
+}
+
+variable "ms_data_volume_size" {
+  description = "Size of the SQL Server EC2 data volume in GB"
+  type        = number
+  default     = 8000
+}
+
 # Ivory EC2 — Data Volume
 variable "ivory_data_volume_size" {
   description = "Size of the ivory EC2 data volume in GB"

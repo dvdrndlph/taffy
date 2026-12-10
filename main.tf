@@ -421,7 +421,9 @@ resource "aws_instance" "mssql" {
 
   ebs_block_device {
     device_name           = "/dev/sda1"
-    volume_size           = var.ebs_volume_size
+    volume_size           = var.ms_volume_size
+    iops                  = var.ms_data_volume_iops
+    throughput            = var.ms_data_volume_throughput
     encrypted             = true
     delete_on_termination = true
   }
@@ -429,7 +431,7 @@ resource "aws_instance" "mssql" {
   tags = {
     Name        = "mssql"
     Environment = var.environment
-    Project     = "crdw"
+    Project     = var.project_name
     ManagedBy   = "opentofu"
   }
 }

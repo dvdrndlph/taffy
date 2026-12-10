@@ -22,6 +22,11 @@ ivory_data_volume_size       = 8000
 ivory_data_volume_iops       = 4000
 ivory_data_volume_throughput = 1000
 
+# SQL Server
+ms_instance_type             = "r8i.32xlarge"
+ms_data_volume_size       = 8000
+ms_data_volume_iops       = 4000
+ms_data_volume_throughput = 1000
 
 # Redshift
 redshift_cluster_identifier = "my-redshift-cluster"
