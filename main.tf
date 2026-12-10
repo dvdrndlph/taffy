@@ -145,7 +145,7 @@ resource "aws_route_table_association" "redshift_primary" {
 
 resource "aws_route_table_association" "redshift_secondary" {
   subnet_id      = aws_subnet.redshift_secondary.id
-  route_table_id = aws_route_table.private.id
+  route_table_id = aws_route_table.redshift.id
 }
 
 
