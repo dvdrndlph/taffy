@@ -21,6 +21,8 @@ For a generic workshop, open the link provided by AWS in a browser.
 git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 cd taffy
 cp terraform.tfvars.template terraform.tfvars
+sudo dnf install git -y
+./tofuify
 ```
 4. Terraform:
 ```
