@@ -213,6 +213,7 @@ resource "aws_instance" "ivory" {
   key_name      = aws_key_pair.ivory.key_name
 
   vpc_security_group_ids = [aws_security_group.ivory_sg.id]
+  iam_instance_profile   = aws_iam_instance_profile.prime_s3.name
 
   # Root volume: 8 GB gp3
   root_block_device {
