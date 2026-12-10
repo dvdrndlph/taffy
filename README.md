@@ -54,9 +54,9 @@ Use `nohup` to ensure the jobs run to completion. Idle shells get killed in a hu
 ```
 create user redshift with password 'Sh1fty_Gr33dy';
 \c pgbench_large
-grant select on all tables in schema public;
+grant select on all tables in schema public to redshift;
 \c pgbench_xlarge
-grant select on all tables in schema public;
+grant select on all tables in schema public to redshift;
 ```
 
 ### sling configuration
