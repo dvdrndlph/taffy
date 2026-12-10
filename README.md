@@ -52,7 +52,7 @@ nohup ./testy &
 Use `nohup` to ensure the jobs run to completion. Idle shells get killed in a hurry. `datya` generates test data and `testy` runs test cases, deploying output to `/tmp` in a timestamp directory.
 10. Add read-only users to IvorySQL by running `psql`:
 ```
-create user redshift with password 'Sh1fty_Gr33dy';
+create user redshift with password '<PASSWORD_SETTING>';
 \c pgbench_large
 grant select on all tables in schema public to redshift;
 \c pgbench_xlarge
@@ -60,7 +60,7 @@ grant select on all tables in schema public to redshift;
 ```
 
 ### sling configuration
-1. Log into `ivory` as `ec2-user' and type `sling -h`. This will produce a `~/.sling/env.yaml` file.
+1. Log into `ivory` as `ec2-user` and type `sling -h`. This will produce a `~/.sling/env.yaml` file.
 2. `cp ~/taffy/sling/env.yaml ~/.sling/env.yaml` and edit to taste.
 3. Confirm your connections work:
 ```
