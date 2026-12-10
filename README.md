@@ -29,17 +29,11 @@ tofu validate
 tofu plan
 tofu apply --auto-approve
 ```
-5. Set up an `ssh` connection to `ivory` on your local sysem:
-   1. Display the `ivory` system's private key: `tofu output -raw ivory_private_key`
-   2. Copy the private key contents to `~/Downloads/ivory.pem` on your local computer.
-   3. `chmod 400 ~/Downloads/ivory.pem`
-   4. Note `ivory`'s public IP address: `tofu output -raw ivory_public_ip`. (You can also look it up through the EC2 dashboard.)
-6. Connect to `ivory`:
-```
-ssh -i ~/Downloads/ivory.sql ec2-user@<ivory_public_ip>`
-```
+5. Connect to `ivory` through the AWS EC2 dashboard. (You may also use your own `ssh` client to connect. Private key and IP address are available via `tofu output`.)
+6. Configure a passwordless `ssh` connection to `ivory`:
 7. Clone this repo on `ivory` and move into position:
 ```
+sudo dnf install git -y
 git clone https://github.com/dvdrndlph/taffy.git
 cd taffy/ansible
 ```
