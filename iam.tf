@@ -59,7 +59,7 @@ resource "aws_iam_role_policy" "redshift_s3" {
   role = aws_iam_role.db.id
 
   policy = jsonencode({
-    Version = "2012-10-17",
+    Version = "2012-10-17"
     Statement = [{
       Effect = "Allow"
       Sid =  "S3Access"
@@ -77,12 +77,12 @@ resource "aws_iam_role_policy" "redshift_s3" {
       ]
     },
     {
-      Sid = "KMSAccess",
-      Effect = "Allow",
+      Sid = "KMSAccess"
+      Effect = "Allow"
       Action = [
         "kms:Decrypt",
         "kms:GenerateDataKey"
-      ],
+      ]
       Resource = [data.aws_kms_key.redshift.arn]
     }]
   })
