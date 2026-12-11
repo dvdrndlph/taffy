@@ -1,19 +1,27 @@
 # taffy
-Provision a set of competing database technologies on AWS,  leveraging [OpenTofu](https://opentofu.org) (a fork of [Terraform](https://developer.hashicorp.com/terraform)), with currently unfilled aspirations of doing something useful with [Ansible](https://docs.ansible.com).
+__THIS IS A WORK IN PROGRESS__
+
+Provision a set of competing database technologies on AWS,  leveraging [OpenTofu](https://opentofu.org) (a fork of [Terraform](https://developer.hashicorp.com/terraform)), with currently unfilled aspirations of doing something useful with [Ansible](https://docs.ansible.com). 
 
 We include the following:
 - [IvorySQL](https://ivorysql.org) (a PostgreSQL fork with an Oracle-compatibility mode) deployed to EC2
 - Microsoft SQL Server deployed to EC2
 - Amazon Redshift
 
+We take advantage of [pgbench](https://www.postgresql.org/docs/current/pgbench.html) and [Sling](https://slingdata.io) to generate and distribute test data, respectively.
+
 For development, clone like so on your local computer:
 ```
 git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
 ```
-It is annoying, but I recommend developing locally, pushing to GitHub, and then pulling from AWS. Having personal GitHub tokens sitting on these workshop systems should give one pause. 
+It is annoying, but I recommend coding locally, pushing to GitHub, and then pulling to repos you have on AWS. Having personal GitHub tokens sitting on these workshop systems should give one pause. 
+
+## Motivation
+Imagine you are a long-time Oracle Database administrator who is suddenly compelled to migrate your local Oracle instance to a different database technology in the AWS cloud. This project streamlines an evaluation process to inform your decision to redirect money from Larry Ellison (and maybe Michael Dell) to Jeff Bezos (and maybe Bill Gates).
 
 ## Workshop deployment
-<img width="831" height="602" alt="image" src="https://github.com/user-attachments/assets/3c5463bb-c219-4d46-b88b-d6d8dfb5bc0d" />
+<img width="831" height="602" alt="image" src="https://github.com/user-attachments/assets/43a6040d-4f6f-48a1-84ea-3efdc6ba0743" />
+
 
 ### IvorySQL (required)
 For a generic workshop, open the link provided by AWS in a browser.
