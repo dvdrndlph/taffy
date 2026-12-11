@@ -212,7 +212,10 @@ resource "aws_instance" "ivory" {
   subnet_id     = aws_subnet.ivory.id
   key_name      = aws_key_pair.ivory.key_name
 
-  vpc_security_group_ids = [aws_security_group.ivory_sg.id]
+  vpc_security_group_ids = [
+    aws_security_group.ivory_sg.id,
+    data.aws_security_group.default.id
+  ]
   iam_instance_profile   = aws_iam_instance_profile.db.name
 
   # Root volume: 8 GB gp3
@@ -415,7 +418,10 @@ resource "aws_instance" "mssql" {
   instance_type          = var.ms_instance_type  # r8i.32xlarge
   key_name               = aws_key_pair.ivory.key_name
   subnet_id              = aws_instance.ivory.subnet_id
-  vpc_security_group_ids = [aws_security_group.ivory_sg.id]
+  vpc_security_group_ids = [
+    aws_security_group.ivory_sg.id,
+    data.aws_security_group.default.id
+  ]
   iam_instance_profile   = aws_iam_instance_profile.db.name
 
   user_data = file("install_sqlserver")

@@ -18,6 +18,6 @@ rm -f install-opentofu.sh
 sudo dnf install -y python3-pip
 sudo dnf install -y ansible
 sudo dnf install -y git
-sudo dnf install graphviz
+sudo dnf install -y graphviz
 
-sudo pip install terravision
+# sudo pip install -y terravision

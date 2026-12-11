@@ -38,15 +38,15 @@ cp terraform.tfvars.template terraform.tfvars
 ```
 The contents of your home directory here will persist throughout the workshop, but the environment is subject to periodic purges. Have no fear. Just rerun `tofuify` and carry on.
 
-4. Terraform:
+4. Edit `terraform.tfvars` and set `redshift_password` to a value of your choosing.
+5. Terraform:
 ```
 tofu init
 tofu validate
 tofu plan
 tofu apply --auto-approve
 ```
-5. Connect to `ivory` through the AWS EC2 dashboard. (You may also use your own `ssh` client to connect. Private key and IP address are available via `tofu output`.)
-6. Configure a passwordless `ssh` connection to `ivory`:
+6. Connect to `ivory` through the AWS EC2 dashboard. (You may also use your own `ssh` client to connect. Private key and IP address are available via `tofu output`.)
 7. Clone this repo on `ivory` and move into position:
 ```
 sudo dnf install git -y
@@ -66,7 +66,7 @@ nohup ./datya &
 nohup ./testy &
 ```
 Use `nohup` to ensure the jobs run to completion. Idle shells get killed in a hurry. `datya` generates test data and `testy` runs test cases, deploying output to `/tmp` in a timestamp directory.
-10. Add read-only users to IvorySQL by running `psql`:
+11. Add read-only users to IvorySQL by running `psql`:
 ```
 create user redshift with password '<PASSWORD_SETTING>';
 \c pgbench_large
