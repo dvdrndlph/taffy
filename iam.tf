@@ -51,7 +51,7 @@ data "aws_s3_bucket" "redshift" {
 }
 
 data "aws_kms_key" "redshift" {
-  key_id = "alias/redshift-key"  # use your alias if one exists
+  key_id = "alias/redshift-crdw"  # use your alias if one exists
 }
 
 resource "aws_iam_role_policy" "redshift_s3" {
