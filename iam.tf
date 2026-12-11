@@ -62,14 +62,14 @@ resource "aws_iam_role_policy" "redshift_s3" {
     Version = "2012-10-17",
     Statement = [{
       Effect = "Allow"
-      Sid =  "S3Access",
+      Sid =  "S3Access"
       Action =
       [
         "s3:GetObject",
         "s3:PutObject",
         "s3:DeleteObject",
         "s3:ListBucket"
-      ],
+      ]
       Resource =
       [
         data.aws_s3_bucket.redshift.arn,
