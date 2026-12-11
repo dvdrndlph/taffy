@@ -77,7 +77,7 @@ grant select on all tables in schema public to redshift;
 
 ### sling configuration
 1. Log into `ivory` as `ec2-user` and type `sling -h`. This will produce a `~/.sling/env.yaml` file.
-2. `cp ~/taffy/sling/env.yaml ~/.sling/env.yaml` and edit to taste. (Set the passwords per your `tofu` configuration.
+2. `cp ~/taffy/sling/env.yaml ~/.sling/env.yaml` and edit to taste. (Set the passwords per your `tofu` configuration.)
 3. Confirm your connections work:
 ```
 sling conns test rs_large
