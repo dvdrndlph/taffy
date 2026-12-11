@@ -3,7 +3,7 @@ __THIS IS A WORK IN PROGRESS__
 
 Provision a set of competing database technologies on AWS,  leveraging [OpenTofu](https://opentofu.org) (a fork of [Terraform](https://developer.hashicorp.com/terraform)), with currently unfilled aspirations of doing something useful with [Ansible](https://docs.ansible.com). 
 
-We include the following:
+We include the following databases:
 - [IvorySQL](https://ivorysql.org) (a PostgreSQL fork with an Oracle-compatibility mode) deployed to EC2
 - Microsoft SQL Server deployed to EC2
 - Amazon Redshift
@@ -37,6 +37,7 @@ cp terraform.tfvars.template terraform.tfvars
 ./tofuify
 ```
 The contents of your home directory here will persist throughout the workshop, but the environment is subject to periodic purges. Have no fear. Just rerun `tofuify` and carry on.
+
 4. Terraform:
 ```
 tofu init
@@ -114,7 +115,15 @@ eval "$(ssh-agent -s)"
 ssh-add ~/Downloads/tofu.pem
 ssh-add -l
 ```
-
+## To do
+I am daunted:
+1. Get the pgbench data into Redshift.
+2. Get the pgbench data into SQL Server.
+3. Develop specific query sets for OLTP and OLAP workloads.
+4. Segregate code for competing technologies into files of their own.
+5. Leverage symbolic links to deploy subsets of the available systems under test.
+6. Provide multiple configuration files to control the size of the AWS footprint when deploying.
+   
 ## Terraforming from an EC2 instance (defunct?)
 *This was the original drill when it didn't seem that CloudShell was usable for OpenTofu. I retain this procedure here as an alternative method for getting the ball rolling or if the unstable environment in CloudShell gets unbearable.*
 
