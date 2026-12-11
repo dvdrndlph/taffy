@@ -202,6 +202,10 @@ resource "aws_security_group" "ivory_sg" {
   }
 }
 
+data "aws_security_group" "default" {
+  vpc_id = aws_vpc.main.id
+  name   = "default"
+}
 
 ###############################################################################
 # Ivory EC2 — Instance
