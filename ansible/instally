@@ -4,17 +4,18 @@ set -e
 
 sudo dnf install -y lz4 libicu libxslt python3
 
-base_url=https://github.com/IvorySQL/IvorySQL/releases/download/IvorySQL_5.6
-rpm_file=IvorySQL-5.6-74c405c-20261016.x86_64.rpm
-md5_file=${rpm_file}.md5
+ivy_ver=6.0
+ivy_rel=2269591-20261203
+ivy_base_url=https://github.com/IvorySQL/IvorySQL/releases/download/IvorySQL_${ivy_ver}-${ivy_rel}.aarch64.rpm
+ivy_rpm_file=IvorySQL-${ivy_ver}-${ivy_rel}.x86_64.rpm
+ivy_md5_file=${ivy_rpm_file}.md5
+ivy_rpm_url=${ivy_base_url}/${ivy_rpm_file}
+ivy_md5_url=${ivy_base_url}/${ivy_md5_file}
 
-rpm_url=${base_url}/${rpm_file}
-md5_url=${base_url}/${md5_file}
-
-wget -O $rpm_file $rpm_url
-wget -O $md5_file $md5_url
-chksum_expected=$(cat $md5_file)
-chksum=$(md5sum $rpm_file)
+wget -O $ivy_rpm_file $ivy_rpm_url
+wget -O $ivy_md5_file $ivy_md5_url
+chksum_expected=$(cat $ivy_md5_file)
+chksum=$(md5sum $ivy_rpm_file)
 
 if [ "$chksum" != "$chksum_expected" ]; then
     echo "Bad IvorySQL RPM download"
@@ -27,6 +28,13 @@ rm -f $rpm_file $md5_file
 
 # Install sling to well-known place.
 cd /usr/local/bin
+
+hammer_file="hammerdb-6.1.1-1.el9.x86_64.rpm"
+hammer_ver="v6.1.1"
+hammer_url="https://github.com/TPC-Council/HammerDB/releases/download"
+curl -LO "${hammer_url}/${hammer_ver}/${hammer_file}"
+sudo dnf install ./$hammer_file -y
+rm -f ./$hammer_file
 
 # Download latest binary.
 sudo curl -LO 'https://github.com/slingdata-io/sling-cli/releases/latest/download/sling_linux_amd64.tar.gz' \
