@@ -61,8 +61,8 @@ resource "aws_iam_role_policy" "redshift_s3" {
         "s3:ListBucket"
       ]
       Resource = [
-        data.aws_s3_bucket.redshift.arn,
-        "${data.aws_s3_bucket.redshift.arn}/*"
+        aws_s3_bucket.redshift.arn,
+        "${aws_s3_bucket.redshift.arn}/*"
       ]
     },
     {
@@ -72,7 +72,7 @@ resource "aws_iam_role_policy" "redshift_s3" {
         "kms:Decrypt",
         "kms:GenerateDataKey"
       ]
-      Resource = [data.aws_kms_key.redshift.arn]
+      Resource = [aws_kms_key.redshift.arn]
     }]
   })
 }
