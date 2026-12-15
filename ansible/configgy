@@ -22,12 +22,12 @@ if ! df -h | egrep '/u02$'; then
 fi
 
 export logdir=/var/log/ivorysql
-export pgroot=/u02/postgres/ivory
+export pgroot=/u02/postgres/ivory-6
 if [ -d "$pgroot" ]; then
     sudo rm -fr $pgroot
 fi
 
-export PATH=/usr/ivory/bin:$PATH
+export PATH=/usr/ivory-6/bin:$PATH
 export PGDATA=${pgroot}/data
 
 if ! sudo cat ~ivorysql/.bashrc | grep /usr/ivory-6/bin; then
@@ -54,3 +54,4 @@ sudo cp postgresql.conf $PGDATA/postgresql.conf
 sudo chown ivorysql:ivorysql $PGDATA/postgresql.conf
 
 sudo -u ivorysql bash -c 'source ~/.bashrc && pg_ctl -D $PGDATA start'
+
