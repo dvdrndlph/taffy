@@ -2,7 +2,10 @@
 set -x
 set -e
 
-sudo dnf install -y lz4 libicu libxslt python3
+sudo dnf install -y cargo clanf cmake curl gcc-c++ \
+  lz4 libicu libxslt make ninja-build \
+  openssl-devel openssl \
+  pkg-config python3 rust
 
 ivy_ver=6.0
 ivy_rel=2269591-20261203
