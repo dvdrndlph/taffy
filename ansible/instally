@@ -22,7 +22,7 @@ if [ "$chksum" != "$chksum_expected" ]; then
     exit 1
 fi
 
-sudo dnf --disablerepo=* localinstall $ivy_rpm_file
+sudo dnf --disablerepo=* localinstall -y $ivy_rpm_file
 
 rm -f $ivy_rpm_file $ivy_md5_file
 
@@ -32,8 +32,8 @@ cd /usr/local/bin
 hammer_file="hammerdb-6.1.1-1.el9.x86_64.rpm"
 hammer_ver="v6.1.1"
 hammer_url="https://github.com/TPC-Council/HammerDB/releases/download"
-curl -LO "${hammer_url}/${hammer_ver}/${hammer_file}"
-sudo dnf install ./$hammer_file -y
+sudo curl -LO "${hammer_url}/${hammer_ver}/${hammer_file}"
+sudo dnf install -y ./$hammer_file 
 rm -f ./$hammer_file
 
 # Download latest binary.
