@@ -45,29 +45,6 @@ resource "aws_iam_role_policy" "prime_s3" {
   })
 }
 
-# data "aws_kms_key" "redshift" {
-  # key_id = "alias/redshift-crdw"  # use your alias if one exists
-# }
-
-resource "aws_kms_key" "redshift" {
-  description         = "Redshift encryption key"
-  key_id = "alias/redshift-crdw" 
-  enable_key_rotation = true
-}
-
-resource "aws_kms_alias" "redshift" {
-  name          = "alias/redshift-crdw"
-  target_key_id = aws_kms_key.redshift.key_id
-}
-
-resource "aws_s3_bucket_public_access_block" "redshift" {
-  bucket                  = aws_s3_bucket.redshift.id
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}
-
 resource "aws_s3_bucket_server_side_encryption_configuration" "redshift" {
   bucket = aws_s3_bucket.redshift.id
   rule {
