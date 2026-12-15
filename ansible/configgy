@@ -30,8 +30,8 @@ fi
 export PATH=/usr/ivory/bin:$PATH
 export PGDATA=${pgroot}/data
 
-if ! sudo cat ~ivorysql/.bashrc | grep /usr/ivory/bin; then
-    sudo bash -c 'echo -e "export PATH=/usr/ivory/bin:\$PATH" >> ~ivorysql/.bashrc'
+if ! sudo cat ~ivorysql/.bashrc | grep /usr/ivory-6/bin; then
+    sudo bash -c 'echo -e "export PATH=/usr/ivory-6/bin:\$PATH" >> ~ivorysql/.bashrc'
 fi
 if ! sudo cat ~ivorysql/.bashrc | grep PGDATA; then
     sudo bash -c "echo -e 'export PGDATA=$PGDATA' >> ~ivorysql/.bashrc"
