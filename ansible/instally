@@ -34,7 +34,7 @@ hammer_ver="v6.1.1"
 hammer_url="https://github.com/TPC-Council/HammerDB/releases/download"
 sudo curl -LO "${hammer_url}/${hammer_ver}/${hammer_file}"
 sudo dnf install -y ./$hammer_file 
-rm -f ./$hammer_file
+sudo rm -f ./$hammer_file
 
 # Download latest binary.
 sudo curl -LO 'https://github.com/slingdata-io/sling-cli/releases/latest/download/sling_linux_amd64.tar.gz' \
