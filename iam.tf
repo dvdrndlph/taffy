@@ -45,16 +45,6 @@ resource "aws_iam_role_policy" "prime_s3" {
   })
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "redshift" {
-  bucket = aws_s3_bucket.redshift.id
-  rule {
-    apply_server_side_encryption_by_default {
-      sse_algorithm     = "aws:kms"
-      kms_master_key_id = aws_kms_key.redshift.arn
-    }
-  }
-}
-
 resource "aws_iam_role_policy" "redshift_s3" {
   name = "redshift-s3-policy"
   role = aws_iam_role.db.id
