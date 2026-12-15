@@ -22,9 +22,9 @@ if [ "$chksum" != "$chksum_expected" ]; then
     exit 1
 fi
 
-sudo dnf --disablerepo=* localinstall $rpm_file -y
+sudo dnf --disablerepo=* localinstall $ivy_rpm_file
 
-rm -f $rpm_file $md5_file
+rm -f $ivy_rpm_file $ivy_md5_file
 
 # Install sling to well-known place.
 cd /usr/local/bin
