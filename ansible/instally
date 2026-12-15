@@ -2,7 +2,7 @@
 set -x
 set -e
 
-sudo dnf install -y cargo clang cmake curl gcc-c++ \
+sudo dnf install -y cargo clang cmake gcc-c++ \
   lz4 libicu libxslt make ninja-build \
   openssl-devel openssl \
   pkg-config python3 rust
