@@ -77,6 +77,12 @@ resource "aws_iam_role_policy" "redshift_s3" {
   })
 }
 
+resource "aws_iam_role_policy_attachment" "ssm" {
+  role       = aws_iam_role.db.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+
 # There can be only one INSTANCE profile, so it must entail settings for both
 # the prime and redshift S3 bucket actions. Profiles, roles, and policies,
 # how do they interact? A policy describes what actions can (or can't) be performed
