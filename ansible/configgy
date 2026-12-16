@@ -4,11 +4,14 @@ set -x
 set -e
 tstamp=$(date '+%Y%m%d_%H%M%S')
 
-if ! sudo cat ~.bashrc | grep 'alias ivy'; then
+if ! cat ~/.bashrc | grep 'alias ivy'; then
     echo -e 'alias ivy="sudo su - ivorysql"' >> ~/.bashrc
 fi
-if ! sudo cat ~.bashrc | grep 'set -o vi'; then
+if ! cat ~/.bashrc | grep 'set -o vi'; then
     echo -e "set -o vi" >> ~/.bashrc
+fi
+if ! cat ~/.bashrc | grep 'match-hidden-files'; then
+    echo -e "bind 'set match-hidden-files off'" >> ~/.bashrc
 fi
 
 if ! df -h | egrep '/u02$'; then
@@ -23,13 +26,18 @@ fi
 
 export logdir=/var/log/ivorysql
 export pgroot=/u02/postgres/ivory-6
-if [ -d "$pgroot" ]; then
-    sudo rm -fr $pgroot
-fi
 
 export ivy_bin=/usr/ivory-6/bin
 export PATH=${ivy_bin}:$PATH
 export PGDATA=${pgroot}/data
+set +e
+# Idempotence!
+sudo -u ivorysql bash -c 'source ~/.bashrc && pg_ctl -D $PGDATA stop'
+set -e
+
+if [ -d "$pgroot" ]; then
+    sudo rm -fr $pgroot
+fi
 
 if ! sudo cat ~ivorysql/.bashrc | grep $ivy_bin; then
     sudo bash -c 'echo -e "export PATH=$ivy_bin:\$PATH" >> ~ivorysql/.bashrc'
@@ -39,6 +47,9 @@ if ! sudo cat ~ivorysql/.bashrc | grep PGDATA; then
 fi
 if ! sudo cat ~ivorysql/.bashrc | grep 'set -o vi'; then
     sudo bash -c "echo -e 'set -o vi' >> ~ivorysql/.bashrc"
+fi
+if ! sudo cat ~ivorysql/.bashrc | grep 'match-hidden-files'; then
+    sudo bash -c "echo -e 'bind \"set match-hidden-files off\"' >> ~ivorysql/.bashrc"
 fi
 
 sudo cp -fr ~/taffy/ansible ~ivorysql
@@ -54,33 +65,5 @@ sudo -u ivorysql mv $PGDATA/postgresql.conf $PGDATA/postgresql.conf.$tstamp
 sudo cp postgresql.conf $PGDATA/postgresql.conf
 sudo chown ivorysql:ivorysql $PGDATA/postgresql.conf
 
-
-PG_CONFIG="${ivy_bin}/pg_config"
-"$PG_CONFIG" --version
-
-git clone https://github.com/IvorySQL/ivy_mooncake.git
-cd ivy_mooncake
-git fetch origin refs/pull/7/head
-git switch --detach 27870fdca4d1d2adf26dfa588dd1be430bb0bc98
-git submodule update --init --recursive
-
-sudo cargo install --locked cargo-pgrx@0.19.5
-sudo cargo pgrx init --pg19="$PG_CONFIG"
-
-make ivy_duckdb PG_VERSION=pg19 PG_CONFIG="$PG_CONFIG"
-sudo make install PG_VERSION=pg19 PG_CONFIG="$PG_CONFIG"
-
-make ivy_duckdb_mooncake
-
-scanner_build=ivy_duckdb_mooncake/build/release
-platform="$(cat "$scanner_build/duckdb_platform_out")"
-duckdb_version="$(make -s duckdb-version)"
-extensions_dir="$("$PG_CONFIG" --sharedir)/pg_duckdb/extensions"
-
-sudo install -D -m 644 \
-  "$scanner_build/extension/mooncake/mooncake.duckdb_extension" \
-  "$extensions_dir/$duckdb_version/$platform/mooncake.duckdb_extension"
-
-printf "duckdb.extension_directory = '%s'\n" "$extensions_dir"
-
 sudo -u ivorysql bash -c 'source ~/.bashrc && pg_ctl -D $PGDATA start'
+

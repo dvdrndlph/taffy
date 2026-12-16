@@ -13,8 +13,9 @@ redshift_secondary_subnet_cidr = "10.0.3.0/24"
 redshift_secondary_subnet_az   = "us-east-1b"
 
 # Ivory EC2
-ivory_ami_name      = "al2023-ami-2023.*-x86_64"
 ivory_ami_owner     = "amazon" 
+# ivory_ami_name      = "al2023-ami-2023.*-x86_64"
+ivory_ami_name      = "RHEL-10.0.0_HVM-*-x86_64-0-Hourly2-GP3"
 ivory_instance_type = "r8i.32xlarge"
 
 # Ivory EC2 — Data Volume

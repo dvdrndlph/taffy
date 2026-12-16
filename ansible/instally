@@ -3,9 +3,9 @@ set -x
 set -e
 
 sudo dnf install -y cargo clang cmake gcc-c++ \
-  lz4 libicu libxslt make ninja-build \
-  openssl-devel openssl \
-  pkg-config python3 rust
+  llvm lz4 lz4-devel libicu libxslt make ninja-build \
+  openssl-devel openssl libicu-devel \
+  pkg-config python3 rust rustfmt
 
 ivy_ver=6.0
 ivy_rel=2269591-20261203

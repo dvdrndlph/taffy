@@ -1,0 +1,65 @@
+#!/bin/bash
+# Configure ivy_mooncake extension.
+set -x
+set -e
+
+ivy_bin=/usr/ivory-6/bin
+PG_CONFIG="${ivy_bin}/pg_config"
+"$PG_CONFIG" --version
+
+tmp_dir=/u02/tmp
+duck_dir=${tmp_dir}/ivy_duckdb
+if [ -d "$duck_dir" ]; then
+    rm -fr $duck_dir
+fi
+cd $tmp_dir
+
+git clone https://github.com/IvorySQL/ivy_duckdb.git
+cd ivy_duckdb
+git submodule update --init --recursive
+make -j"$(getconf _NPROCESSORS_ONLN)" PG_CONFIG="$PG_CONFIG" CLANG=$(which clang) LLVM_CONFIG=$(which llvm-config)
+
+# make install PG_CONFIG="$PG_CONFIG" CLANG=$(which clang) LLVM_LTO=$(which llvm-lto)
+make install with_llvm=no PG_CONFIG="$PG_CONFIG" 
+
+moon_dir=${tmp_dir}/ivy_mooncake
+if [ -d "$moon_dir" ]; then
+    rm -fr $moon_dir
+fi
+cd $tmp_dir
+
+git clone https://github.com/IvorySQL/ivy_mooncake.git
+cd ivy_mooncake
+git fetch origin refs/pull/7/head
+git switch --detach 27870fdca4d1d2adf26dfa588dd1be430bb0bc98
+git submodule update --init --recursive
+
+cargo install --locked cargo-pgrx@0.19.5
+cargo pgrx init --pg19="$PG_CONFIG"
+
+make install with_llvm=no PG_VERSION=pg19 PG_CONFIG="$PG_CONFIG"
+# CLANG=$(which clang) LLVM_CONFIG=$(which llvm-config)
+
+
+make ivy_duckdb_mooncake with_llvm=no 
+# CLANG=$(which clang) LLVM_CONFIG=$(which llvm-config)
+
+scanner_build=ivy_duckdb_mooncake/build/release
+platform="$(cat "$scanner_build/duckdb_platform_out")"
+duckdb_version="$(make -s duckdb-version)"
+extensions_dir="$("$PG_CONFIG" --sharedir)/pg_duckdb/extensions"
+
+install -D -m 644 \
+  "$scanner_build/extension/mooncake/mooncake.duckdb_extension" \
+  "$extensions_dir/$duckdb_version/$platform/mooncake.duckdb_extension"
+
+printf "duckdb.extension_directory = '%s'\n" "$extensions_dir"
+
+echo "
+shared_preload_libraries = 'pg_stat_statements,auto_explain,pg_duckdb,pg_mooncake'
+wal_level = logical
+duckdb.allow_community_extensions = true
+duckdb.allow_unsigned_extensions = true
+" >> $PGDATA/postgresql.conf
+
+pg_ctl -D $PGDATA restart
