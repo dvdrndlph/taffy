@@ -249,12 +249,9 @@ resource "aws_instance" "ivory" {
 
   user_data = <<-EOF
     #!/bin/bash
-    set -euxo pipefail
-    mkdir -p /tmp/eic && cd /tmp/eic
-    BASE=https://amazon-ec2-instance-connect-us-east-1.s3.us-east-1.amazonaws.com/latest/linux_amd64
-    curl -fsSL -O $BASE/ec2-instance-connect-2.0.0-6.rhel10.x86_64.rpm
-    curl -fsSL -O $BASE/ec2-instance-connect-selinux-2.0.0-6.noarch.rpm
-    dnf install -y ./ec2-instance-connect-2.0.0-6.rhel10.x86_64.rpm ./ec2-instance-connect-selinux-2.0.0-6.noarch.rpm
+    sudo dnf install -y epel-release
+    sudo dnf install -y ec2-instance-connect
+    sudo dnf install -y ec2-instance-connect-selinux
     systemctl restart sshd
   EOF
 
