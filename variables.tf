@@ -96,10 +96,11 @@ variable "ivory_root_volume_iops" {
   default     = 4000
 }
 
-variable "ivory_data_volume_throughput" {
+variable "ivory_root_volume_throughput" {
   description = "Throughput in MB/s for the ivory EC2 root volume (gp3 max: 1000)"
   type        = number
   default     = 1000
+}
 
 variable "ivory_data_volume_size" {
   description = "Size of the ivory EC2 data volume in GB"
