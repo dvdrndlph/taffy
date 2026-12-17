@@ -41,13 +41,13 @@ output "ivory_public_ip" {
   value       = aws_instance.ivory.public_ip
 }
 
-output "ivory_private_key" {
-  value     = tls_private_key.ivory.private_key_pem
+output "db_private_key" {
+  value     = tls_private_key.db.private_key_pem
   sensitive = true
 }
 
-output "ivory_public_key" {
-  value     = tls_private_key.ivory.public_key_openssh
+output "db_public_key" {
+  value     = tls_private_key.db.public_key_openssh
   sensitive = true
 }
 

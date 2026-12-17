@@ -47,7 +47,7 @@ resource "tls_private_key" "db" {
 
 resource "aws_key_pair" "db" {
   key_name   = "ivory"
-  public_key = tls_private_key.ivory.public_key_openssh
+  public_key = tls_private_key.db.public_key_openssh
 }
 
 
