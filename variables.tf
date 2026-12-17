@@ -81,13 +81,67 @@ variable "ivory_ami_owner" {
 variable "ivory_instance_type" {
   description = "Instance type for the ivory EC2 instance"
   type        = string
-  default     = "r8i.32xlarge"
+  default     = "r8i.24xlarge"
 }
 
+variable "ivory_root_volume_size" {
+  description = "Size of the ivory EC2 root volume in GB"
+  type        = number
+  default     = 32
+}
+
+variable "ivory_root_volume_iops" {
+  description = "IOPS for the ivory EC2 root volume"
+  type        = number
+  default     = 4000
+}
+
+variable "ivory_data_volume_throughput" {
+  description = "Throughput in MB/s for the ivory EC2 root volume (gp3 max: 1000)"
+  type        = number
+  default     = 1000
+
+variable "ivory_data_volume_size" {
+  description = "Size of the ivory EC2 data volume in GB"
+  type        = number
+  default     = 8000
+}
+
+variable "ivory_data_volume_iops" {
+  description = "IOPS for the ivory EC2 data volume"
+  type        = number
+  default     = 4000
+}
+
+variable "ivory_data_volume_throughput" {
+  description = "Throughput in MB/s for the ivory EC2 data volume (gp3 max: 1000)"
+  type        = number
+  default     = 1000
+}
+
+# SQL Server (mssql) EC2
 variable "ms_instance_type" {
   description = "Instance type for the SQL Server EC2 instance"
   type        = string
-  default     = "r8i.32xlarge"
+  default     = "r8i.24xlarge"
+}
+
+variable "ms_root_volume_size" {
+  description = "Size of the SQL Server EC2 root volume in GB"
+  type        = number
+  default     = 32
+}
+
+variable "ms_root_volume_iops" {
+  description = "IOPS for the SQL Server EC2 data volume"
+  type        = number
+  default     = 4000
+}
+
+variable "ms_root_volume_throughput" {
+  description = "Throughput in MB/s for the SQL Server EC2 root volume (gp3 max: 1000)"
+  type        = number
+  default     = 1000
 }
 
 variable "ms_data_volume_size" {
@@ -104,25 +158,6 @@ variable "ms_data_volume_iops" {
 
 variable "ms_data_volume_throughput" {
   description = "Throughput in MB/s for the SQL Server EC2 data volume (gp3 max: 1000)"
-  type        = number
-  default     = 1000
-}
-
-# Ivory EC2 — Data Volume
-variable "ivory_data_volume_size" {
-  description = "Size of the ivory EC2 data volume in GB"
-  type        = number
-  default     = 8000
-}
-
-variable "ivory_data_volume_iops" {
-  description = "IOPS for the ivory EC2 data volume"
-  type        = number
-  default     = 4000
-}
-
-variable "ivory_data_volume_throughput" {
-  description = "Throughput in MB/s for the ivory EC2 data volume (gp3 max: 1000)"
   type        = number
   default     = 1000
 }

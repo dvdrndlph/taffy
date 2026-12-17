@@ -69,9 +69,9 @@ resource "aws_instance" "ivory" {
   # Root volume: 8 GB gp3
   root_block_device {
     volume_type           = "gp3"
-    volume_size           = 16 
-    iops                  = 3000
-    throughput            = 125
+    volume_size           = var.ivory_root_volume_size
+    iops                  = var.ivory_root_volume_iops
+    throughput            = var.ivory_root_volume_throughput
     delete_on_termination = true
     encrypted             = true
   }

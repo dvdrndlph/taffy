@@ -6,9 +6,9 @@ project_name = "crdw"
 aws_region                     = "us-east-1"
 vpc_cidr                       = "10.0.0.0/16"
 ivory_subnet_cidr              = "10.0.1.0/24"
-ivory_subnet_az                = "us-east-1c"
+ivory_subnet_az                = "us-east-1d"
 redshift_subnet_cidr           = "10.0.2.0/24"
-redshift_subnet_az             = "us-east-1c"
+redshift_subnet_az             = "us-east-1d"
 redshift_secondary_subnet_cidr = "10.0.3.0/24"
 redshift_secondary_subnet_az   = "us-east-1b"
 
@@ -16,15 +16,19 @@ redshift_secondary_subnet_az   = "us-east-1b"
 ivory_ami_owner     = "amazon" 
 # ivory_ami_name      = "al2023-ami-2023.*-x86_64"
 ivory_ami_name      = "RHEL-10.0.0_HVM-*-x86_64-0-Hourly2-GP3"
-ivory_instance_type = "r8i.32xlarge"
-
-# Ivory EC2 — Data Volume
+ivory_instance_type = "r8i.24xlarge"
+ivory_root_volume_size       = 32
+ivory_root_volume_iops       = 4000
+ivory_root_volume_throughput = 1000
 ivory_data_volume_size       = 8000
 ivory_data_volume_iops       = 4000
 ivory_data_volume_throughput = 1000
 
 # SQL Server
-ms_instance_type          = "r8i.16xlarge"
+ms_instance_type          = "r8i.24xlarge"
+ms_root_volume_size       = 32
+ms_root_volume_iops       = 4000
+ms_root_volume_throughput = 1000
 ms_data_volume_size       = 8000
 ms_data_volume_iops       = 4000
 ms_data_volume_throughput = 1000
