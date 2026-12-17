@@ -56,6 +56,16 @@ if ! sudo cat ~ivorysql/.bashrc | grep 'match-hidden-files'; then
     sudo bash -c "echo -e 'bind \"set match-hidden-files off\"' >> ~ivorysql/.bashrc"
 fi
 
+ivy_lib_dir=/usr/ivory-6/lib/
+org_backup_dir=$ivy_lib_dir/org
+sudo mkdir $ivy_lib_dir/org
+org_lib=$ivy_lib_dir/libstdc++.so.6
+if [ ! -L $org_lib ]; then
+   sudo mv $org_lib $org_backup_dir
+   uplevel_lib=/usr/lib64/libstdc++.so.6.0.33
+   sudo ln -s $uplevel_lib $org_lib
+fi
+
 sudo cp -fr ~/taffy/ansible ~ivorysql
 sudo chown -R ivorysql:ivorysql ~ivorysql/ansible
 
