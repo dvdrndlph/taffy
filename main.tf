@@ -110,21 +110,6 @@ resource "aws_route_table_association" "redshift_secondary" {
 
 
 ###############################################################################
-# KMS Key — for Redshift encryption
-###############################################################################
-resource "aws_kms_key" "redshift" {
-  description             = "KMS key for Redshift encryption"
-  deletion_window_in_days = 10
-  enable_key_rotation     = true
-}
-
-resource "aws_kms_alias" "redshift" {
-  name          = var.redshift_kms_alias
-  target_key_id = aws_kms_key.redshift.key_id
-}
-
-
-###############################################################################
 # Ivory EC2 — Security Group
 ###############################################################################
 resource "aws_security_group" "ivory_sg" {
