@@ -4,10 +4,6 @@ set -x
 set -e
 tstamp=$(date '+%Y%m%d_%H%M%S')
 
-tmp_dir=/u02/tmp
-sudo mkdir -p $tmp_dir
-sudo chmod 777 $tmp_dir
-
 if ! cat ~/.bashrc | grep 'alias ivy'; then
     echo -e 'alias ivy="sudo su - ivorysql"' >> ~/.bashrc
 fi
@@ -27,6 +23,10 @@ if ! df -h | egrep '/u02$'; then
     sudo umount /u02
     sudo mount -a
 fi
+
+tmp_dir=/u02/tmp
+sudo mkdir -p $tmp_dir
+sudo chmod 777 $tmp_dir
 
 export logdir=/var/log/ivorysql
 export pgroot=/u02/postgres/ivory-6
