@@ -58,7 +58,12 @@ cd taffy/ansible
 ./instally
 ./configgy
 ```
-9. Load benchmark data and benchmark IvorySQL:
+9. Run the following as the `ivorysql` user to install the `ivy_mooncake` PostgreSQL extension to enable mirroring column-store tables, needed for performant analytical queries:
+```
+cd ansible
+./moonwalk
+```  
+10. Load benchmark data and benchmark IvorySQL:
 ```
 sudo su - ivorysql
 cd ansible
