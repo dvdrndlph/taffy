@@ -47,23 +47,19 @@ tofu plan
 tofu apply --auto-approve
 ```
 6. Connect to `ivory` through the AWS EC2 dashboard. (You may also use your own `ssh` client to connect. Private key and IP address are available via `tofu output`.)
-7. Clone this repo on `ivory` and move into position:
+7. Clone this repo on `ivory` and install/configure IvorySQL:
 ```
 sudo dnf install git -y
 git clone https://github.com/dvdrndlph/taffy.git
 cd taffy/ansible
+./instally && ./configgy
 ```
-8. Install and configure IvorySQL:
-```
-./instally
-./configgy
-```
-9. Run the following as the `ivorysql` user to install the `ivy_mooncake` PostgreSQL extension to enable mirroring column-store tables, needed for performant analytical queries:
+8. Run the following as the `ivorysql` user to install the `ivy_mooncake` PostgreSQL extension to enable mirroring column-store tables, needed for performant analytical queries:
 ```
 cd ansible
 ./moonwalk
 ```  
-10. Load benchmark data and benchmark IvorySQL:
+9. Load benchmark data and benchmark IvorySQL:
 ```
 sudo su - ivorysql
 cd ansible
@@ -71,7 +67,7 @@ nohup ./datya &
 nohup ./testy &
 ```
 Use `nohup` to ensure the jobs run to completion. Idle shells get killed in a hurry. `datya` generates test data and `testy` runs test cases, deploying output to `/tmp` in a timestamp directory.
-11. Add read-only users to IvorySQL by running `psql`:
+10. Add read-only users to IvorySQL by running `psql`:
 ```
 create user redshift with password '<PASSWORD_SETTING>';
 \c pgbench_large
