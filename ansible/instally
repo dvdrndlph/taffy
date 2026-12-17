@@ -4,7 +4,6 @@ set -e
 
 sudo dnf update -y
 sudo dnf install -y cairo cargo clang cmake curl-devel \
-  gcc14-c++
   llvm lz4 lz4-devel \
   libX11 libXft libicu libpq \
   mariadb-connector-c \
