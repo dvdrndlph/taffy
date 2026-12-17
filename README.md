@@ -53,7 +53,7 @@ sudo dnf install git -y
 git clone https://github.com/dvdrndlph/taffy.git
 cd taffy/ansible
 ./instally && ./configgy
-source .bashrc
+source ~/.bashrc
 ```
 8. Run the following as the `ivorysql` user (the `ivy` alias should handle the `sudo su - ivorysql`) to install the `ivy_mooncake` PostgreSQL extension to enable mirroring column-store tables, needed for performant analytical queries:
 ```
