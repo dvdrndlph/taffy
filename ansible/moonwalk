@@ -3,11 +3,12 @@
 set -x
 set -e
 
+tmp_dir=/u02/tmp
+
 ivy_bin=/usr/ivory-6/bin
 PG_CONFIG="${ivy_bin}/pg_config"
 "$PG_CONFIG" --version
 
-tmp_dir=/u02/tmp
 duck_dir=${tmp_dir}/ivy_duckdb
 if [ -d "$duck_dir" ]; then
     rm -fr $duck_dir
@@ -40,7 +41,6 @@ cargo pgrx init --pg19="$PG_CONFIG"
 make install with_llvm=no PG_VERSION=pg19 PG_CONFIG="$PG_CONFIG"
 # CLANG=$(which clang) LLVM_CONFIG=$(which llvm-config)
 
-
 make ivy_duckdb_mooncake with_llvm=no 
 # CLANG=$(which clang) LLVM_CONFIG=$(which llvm-config)
 
@@ -63,3 +63,4 @@ duckdb.allow_unsigned_extensions = true
 " >> $PGDATA/postgresql.conf
 
 pg_ctl -D $PGDATA restart
+

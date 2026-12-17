@@ -4,6 +4,10 @@ set -x
 set -e
 tstamp=$(date '+%Y%m%d_%H%M%S')
 
+tmp_dir=/u02/tmp
+sudo mkdir -p $tmp_dir
+sudo chmod 777 $tmp_dir
+
 if ! cat ~/.bashrc | grep 'alias ivy'; then
     echo -e 'alias ivy="sudo su - ivorysql"' >> ~/.bashrc
 fi
@@ -40,7 +44,7 @@ if [ -d "$pgroot" ]; then
 fi
 
 if ! sudo cat ~ivorysql/.bashrc | grep $ivy_bin; then
-    sudo bash -c 'echo -e "export PATH=$ivy_bin:\$PATH" >> ~ivorysql/.bashrc'
+    sudo bash -c "echo -e 'export PATH=$ivy_bin:\$PATH' >> ~ivorysql/.bashrc"
 fi
 if ! sudo cat ~ivorysql/.bashrc | grep PGDATA; then
     sudo bash -c "echo -e 'export PGDATA=$PGDATA' >> ~ivorysql/.bashrc"

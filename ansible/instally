@@ -2,10 +2,26 @@
 set -x
 set -e
 
-sudo dnf install -y cargo clang cmake gcc-c++ \
-  llvm lz4 lz4-devel libicu libxslt make ninja-build \
+sudo dnf update -y
+sudo dnf install -y cairo cargo clang cmake curl-devel \
+  gcc14-c++
+  llvm lz4 lz4-devel \
+  libX11 libXft libicu libpq \
+  mariadb-connector-c \
+  python3.12-libs libxslt make \
   openssl-devel openssl libicu-devel \
-  pkg-config python3 rust rustfmt
+  pkg-config python3 rust rustfmt wget zip
+
+
+if [ ! -e /usr/include/xlocale.h ]; then
+  sudo ln -s /usr/include/locale.h /usr/include/xlocale.h
+fi
+
+wget https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-linux.zip
+unzip ninja-linux.zip
+sudo cp ninja /usr/local/bin/
+rm -f ninja
+
 
 ivy_ver=6.0
 ivy_rel=2269591-20261203
@@ -29,15 +45,17 @@ sudo dnf --disablerepo=* localinstall -y $ivy_rpm_file
 
 rm -f $ivy_rpm_file $ivy_md5_file
 
+# Hammer time?
+# sudo dnf group install -y "Server with GUI"
+# hammer_file="hammerdb-6.1.1-1.el9.x86_64.rpm"
+# hammer_ver="v6.1.1"
+# hammer_url="https://github.com/TPC-Council/HammerDB/releases/download"
+# sudo curl -LO "${hammer_url}/${hammer_ver}/${hammer_file}"
+# sudo dnf --disablerepo=* localinstall -y ./$hammer_file 
+# sudo rm -f ./$hammer_file
+
 # Install sling to well-known place.
 cd /usr/local/bin
-
-hammer_file="hammerdb-6.1.1-1.el9.x86_64.rpm"
-hammer_ver="v6.1.1"
-hammer_url="https://github.com/TPC-Council/HammerDB/releases/download"
-sudo curl -LO "${hammer_url}/${hammer_ver}/${hammer_file}"
-sudo dnf install -y ./$hammer_file 
-sudo rm -f ./$hammer_file
 
 # Download latest binary.
 sudo curl -LO 'https://github.com/slingdata-io/sling-cli/releases/latest/download/sling_linux_amd64.tar.gz' \
