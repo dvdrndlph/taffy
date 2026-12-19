@@ -19,35 +19,54 @@ It is annoying, but I recommend coding locally, pushing to GitHub, and then pull
 ## Motivation
 Imagine you are a long-time Oracle Database administrator who is suddenly compelled to migrate your local Oracle instance to a different database technology in the AWS cloud. This project streamlines an evaluation process to inform your decision to redirect money from Larry Ellison (and maybe Michael Dell) to Jeff Bezos (and maybe Bill Gates).
 
-## Workshop deployment
+## Generic workshop deployment
 <img width="831" height="602" alt="image" src="https://github.com/user-attachments/assets/43a6040d-4f6f-48a1-84ea-3efdc6ba0743" />
 
-
-### IvorySQL (required)
 For a generic workshop, open the link provided by AWS in a browser.
-
 1. Accept agreement.
-2. Open a CloudShell.
+2. Open CloudShell.
 3. Clone this repo system and get ready:
 ```
 sudo dnf install git -y
 git clone https://github.com/dvdrndlph/taffy.git
 cd taffy
+```
+This should also work with any paid AWS account, but costs will mount. The current configurations are quite large to enable stress testing. This is all configurable through `terraform.tfvars`.
+### Autobuild
+__NOT YET IMPLEMENTED__
+
+If you feel lucky, you can try deploying the whole infrastructure in one go:
+```
+./autobuild
+```
+
+This will load the benchmark data, but will execute no tests. To run full suite of tests:
+```
+./autotest
+```
+
+### Manual steps
+__RESUME HERE__
+
+#### IvorySQL (required)
+The IvorySQL instance drives the test data generation for all other database systems. It is the straw that stirs the drink.
+
+[^1]: The contents of your home directory here will persist throughout the workshop, but the environment is subject to periodic purges. Have no fear. Just rerun `tofuify` and carry on.
+1. Get the input settings and OpenTofu code ready [^1]:
+```
 cp terraform.tfvars.template terraform.tfvars
 ./tofuify
 ```
-The contents of your home directory here will persist throughout the workshop, but the environment is subject to periodic purges. Have no fear. Just rerun `tofuify` and carry on.
-
-4. Edit `terraform.tfvars` and set `redshift_password` to a value of your choosing.
-5. Terraform:
+2. Edit `terraform.tfvars` and set `redshift_password` to a value of your choosing.
+3. Terraform:
 ```
 tofu init
 tofu validate
 tofu plan
 tofu apply --auto-approve
 ```
-6. Connect to `ivory` through the AWS EC2 dashboard. (You may also use your own `ssh` client to connect. Private key and IP address are available via `tofu output`.)
-7. Clone this repo on `ivory` and install/configure IvorySQL:
+4. Connect to `ivory` through the AWS EC2 dashboard. (You may also use your own `ssh` client to connect. Private key and IP address are available via `tofu output`.)
+5. Clone this repo on `ivory` and install/configure IvorySQL:
 ```
 sudo dnf install git -y
 git clone https://github.com/dvdrndlph/taffy.git
@@ -55,20 +74,19 @@ cd taffy/ansible
 ./instally && ./configgy
 source ~/.bashrc
 ```
-8. Run the following as the `ivorysql` user (the `ivy` alias should handle the `sudo su - ivorysql`) to install the `ivy_mooncake` PostgreSQL extension to enable mirroring column-store tables, needed for performant analytical queries:
+6. Run the following as the `ivorysql` user (the `ivy` alias should handle the `sudo su - ivorysql`) to install the `ivy_mooncake` PostgreSQL extension to enable mirroring column-store tables, needed for performant analytical queries:
 ```
 cd ansible
 ./moonwalk
 ```  
-9. Load benchmark data and benchmark IvorySQL:
+7. Load benchmark data and benchmark IvorySQL [^2]:
 ```
 sudo su - ivorysql
 cd ansible
 nohup ./datya &
 nohup ./testy &
 ```
-Use `nohup` to ensure the jobs run to completion. Idle shells get killed in a hurry. `datya` generates test data and `testy` runs test cases, deploying output to `/tmp` in a timestamp directory.
-10. Add read-only users to IvorySQL by running `psql`:
+8. Add read-only users to IvorySQL by running `psql`:
 ```
 create user redshift with password '<PASSWORD_SETTING>';
 \c pgbench_large
@@ -76,8 +94,8 @@ grant select on all tables in schema public to redshift;
 \c pgbench_xlarge
 grant select on all tables in schema public to redshift;
 ```
-
-### sling configuration
+[^2]: Use `nohup` to ensure the jobs run to completion. Idle shells get killed in a hurry. `datya` generates test data and `testy` runs test cases, deploying output to `/tmp` in a timestamp directory.
+#### sling configuration
 1. Log into `ivory` as `ec2-user` and type `sling -h`. This will produce a `~/.sling/env.yaml` file.
 2. `cp ~/taffy/sling/env.yaml ~/.sling/env.yaml` and edit to taste. (Set the passwords per your `tofu` configuration.)
 3. Confirm your connections work:
@@ -87,7 +105,7 @@ sling conns test pg_rs_large
 sling conns test pg_rs_xlarge
 ```
 
-### Redshift (optional)
+#### Redshift (optional)
 Push the test data to Redshift instance: 
 1. Log into `ivory` as `ec2-user`.
 2. `cd ~/taffy/sling`
@@ -98,8 +116,8 @@ Time test queries:
 1. Talk to redshift somehow.
 2. Run a set of queries.
 
-### SQL Server (optional)
-Push the test data to Redshift instance: 
+#### SQL Server (optional)
+Push the test data to `mssql` instance: 
 1. Log into `ivory` as `ec2-user`.
 2. `cd ~/taffy/sling`
 3. `sling run -r ms_large.yaml`
@@ -119,7 +137,7 @@ ssh-add -l
 ```
 ## To do
 I am daunted:
-1. Get the pgbench data into Redshift.
+1. ~~Get the pgbench data into Redshift.~~
 2. Get the pgbench data into SQL Server.
 3. Develop specific query sets for OLTP and OLAP workloads.
 4. Segregate code for competing technologies into files of their own.
