@@ -1,7 +1,7 @@
 # taffy
 __THIS IS A WORK IN PROGRESS__
 
-Provision a set of competing database technologies on AWS,  leveraging [OpenTofu](https://opentofu.org) (a fork of [Terraform](https://developer.hashicorp.com/terraform)), with currently unfilled aspirations of doing something useful with [Ansible](https://docs.ansible.com). 
+Provision a set of competing database technologies on AWS, leveraging [OpenTofu](https://opentofu.org) (a fork of [Terraform](https://developer.hashicorp.com/terraform)), with currently unfilled aspirations of doing something useful with [Ansible](https://docs.ansible.com). 
 
 We include the following databases:
 - [IvorySQL](https://ivorysql.org) (a PostgreSQL fork with an Oracle-compatibility mode) deployed to EC2
@@ -12,7 +12,7 @@ We take advantage of [pgbench](https://www.postgresql.org/docs/current/pgbench.h
 
 For development, clone like so on your local computer:
 ```
-git clone https://<github username>:<github token>github.com/dvdrndlph/taffy.git
+git clone https://<github username>:<github token>@github.com/dvdrndlph/taffy.git
 ```
 It is annoying, but I recommend coding locally, pushing to GitHub, and then pulling to repos you have on AWS. Having personal GitHub tokens sitting on these workshop systems should give one pause. 
 
