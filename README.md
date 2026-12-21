@@ -32,17 +32,19 @@ git clone https://github.com/dvdrndlph/taffy.git
 cd taffy
 ```
 This should also work with any paid AWS account, but costs will mount. The current configurations are quite large to enable stress testing. This is all configurable through `terraform.tfvars`.
-### Autobuild
+
+### Ansibly `antsy`
+
 __NOT YET IMPLEMENTED__
 
 If you feel lucky, you can try deploying the whole infrastructure in one go:
 ```
-./autobuild
+./antsy
 ```
 
 This will load the benchmark data, but will execute no tests. To run full suite of tests:
 ```
-./autotest
+./tentsy
 ```
 
 ### Manual steps
@@ -52,6 +54,7 @@ __RESUME HERE__
 The IvorySQL instance drives the test data generation for all other database systems. It is the straw that stirs the drink.
 
 [^1]: The contents of your home directory here will persist throughout the workshop, but the environment is subject to periodic purges. Have no fear. Just rerun `tofuify` and carry on.
+
 1. Get the input settings and OpenTofu code ready [^1]:
 ```
 cp terraform.tfvars.template terraform.tfvars
